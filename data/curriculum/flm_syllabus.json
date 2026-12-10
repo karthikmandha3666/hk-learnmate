@@ -1,0 +1,1518 @@
+{
+  "course_name": "FLM's AI Mastery (From Python to Agentic AI) Course",
+  "provider": "Frontlines Edutech Private Limited (FLM)",
+  "source_pdf": "AI_Mastery__From_Python_to_Agentic_AI__by_FLM_Dec_2026_Syllabus (1).pdf",
+  "content_notice": "Module titles, topic outlines, live practicals, assignments, and tools are extracted directly from the official FLM syllabus PDF. Expanded lesson explanations and learning objectives are labeled as draft learning material.",
+  "modules": [
+    {
+      "order_index": 1,
+      "title": "Python for AI Development",
+      "level": "beginner",
+      "description": "Syllabus focus: Introduction, Fundamentals, Functions and code, Data handling, Reliability, and OOP essentials for AI development.",
+      "practical_exercise": "Build and debug a CSV/JSON business-data processor, read an external API response and generate a report.",
+      "assignment_text": "Python Data Processing & Reporting Application.",
+      "tools_required": "Python, VS Code, Jupyter Notebook, pip and a selected coding assistant for review.",
+      "syllabus_items": [
+        "Programming logic",
+        "Python for AI",
+        "Installing Python and VS Code",
+        "Terminal essentials",
+        "Project structure",
+        "Variables",
+        "Strings",
+        "Numeric and Boolean types",
+        "Conversion",
+        "Operators",
+        "Conditional logic",
+        "Loops",
+        "Lists",
+        "Tuples",
+        "Dictionaries and sets",
+        "Indexing and basic comprehensions",
+        "Parameters",
+        "Return values",
+        "Scope",
+        "Imports",
+        "Paths",
+        "Type hints",
+        "Methods",
+        "Virtual environments",
+        "pip/dependencies and Jupyter basics",
+        "Reusable modules and organizing project files",
+        "Read/write text files",
+        "CSV and JSON",
+        "Processing API response data",
+        "Introductory tabular data and pandas awareness",
+        "Try/except",
+        "Debugging",
+        "Error interpretation",
+        "Checking outputs",
+        "Basic automated tests and AI-assisted debugging",
+        "Classes/objects",
+        "Attributes",
+        "Constructors and choosing classes versus functions",
+        "Running a first script"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Introduction, Setup & Python Fundamentals",
+          "summary": "Core programming logic, Python environment setup, variables, primitive types, operators, and control flow.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Set up Python, VS Code, and a structured project directory using terminal essentials.",
+            "Write conditional logic and loops using variables, strings, numbers, booleans, and type conversions."
+          ],
+          "key_concepts": [
+            "Programming logic",
+            "Python for AI",
+            "Installing Python and VS Code",
+            "Terminal essentials",
+            "Project structure",
+            "Variables",
+            "Strings",
+            "Numeric and Boolean types",
+            "Conversion",
+            "Operators",
+            "Conditional logic",
+            "Loops",
+            "Running a first script"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Environment & First Script:** Verify your interpreter in the terminal (`python --version`), organize scripts in a clean project folder, and run scripts directly from VS Code.\n- **Data Types & Control Flow:** Use `int`, `float`, `bool`, and `str` explicitly, convert inputs safely (`int()`, `float()`, `str()`), and build clear decision paths with `if/elif/else` and `for`/`while` loops."
+        },
+        {
+          "order_index": 2,
+          "title": "Core Collections & Comprehensions",
+          "summary": "Working with lists, tuples, dictionaries, sets, indexing, slicing, and basic comprehensions.",
+          "estimated_minutes": 40,
+          "learning_objectives": [
+            "Choose between lists, tuples, dictionaries, and sets for AI data pipelines.",
+            "Transform collections cleanly with indexing and basic comprehensions."
+          ],
+          "key_concepts": [
+            "Lists",
+            "Tuples",
+            "Dictionaries and sets",
+            "Indexing and basic comprehensions"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Sequences & Mappings:** Lists hold ordered mutable items, tuples represent fixed records, sets track unique values, and dictionaries store key-value payloads (essential for JSON/API records).\n- **Indexing & Comprehensions:** Use zero-based indexing, slicing (`items[1:4]`), and concise list/dict comprehensions for readable filtering and mapping."
+        },
+        {
+          "order_index": 3,
+          "title": "Functions, Modules, Environments & Project Code",
+          "summary": "Writing typed reusable functions, managing scope, imports, paths, virtual environments, and dependencies.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Design modular functions with explicit parameters, return values, and type hints.",
+            "Isolate project dependencies using virtual environments, pip, and clean module imports."
+          ],
+          "key_concepts": [
+            "Parameters",
+            "Return values",
+            "Scope",
+            "Imports",
+            "Paths",
+            "Type hints",
+            "Methods",
+            "Virtual environments",
+            "pip/dependencies and Jupyter basics",
+            "Reusable modules and organizing project files"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Functions & Typing:** Prefer pure functions with clear parameters, return values, and PEP 484 type hints (`def process(items: list[str]) -> int:`). Keep variable scope local.\n- **Project Packaging:** Use `pathlib.Path` for cross-platform paths, `python -m venv .venv` for isolated dependencies, `pip` for packages, and Jupyter notebooks for exploratory experiments."
+        },
+        {
+          "order_index": 4,
+          "title": "File I/O, CSV/JSON & Tabular Data Handling",
+          "summary": "Reading and writing text, CSV, and JSON files, parsing API payloads, and introductory tabular data awareness.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Read and write text, CSV, and JSON files safely using context managers.",
+            "Parse structured API response payloads and understand when tabular tools like pandas help."
+          ],
+          "key_concepts": [
+            "Read/write text files",
+            "CSV and JSON",
+            "Processing API response data",
+            "Introductory tabular data and pandas awareness"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **File Handling:** Always use `with open(path, encoding='utf-8') as f:` so file handles close reliably.\n- **CSV & JSON:** Use Python's `csv` and `json` modules to serialize/deserialize structured business records and nested API responses, and understand `pandas.DataFrame` for larger tabular aggregations."
+        },
+        {
+          "order_index": 5,
+          "title": "Reliability, Debugging, Testing & OOP Essentials",
+          "summary": "Exception handling, error interpretation, automated checks, AI-assisted debugging, and classes vs functions.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Handle runtime failures cleanly using try/except and interpret Python tracebacks.",
+            "Compare classes/objects against standalone functions and write basic automated checks."
+          ],
+          "key_concepts": [
+            "Try/except",
+            "Debugging",
+            "Error interpretation",
+            "Checking outputs",
+            "Basic automated tests and AI-assisted debugging",
+            "Classes/objects",
+            "Attributes",
+            "Constructors and choosing classes versus functions"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Reliability:** Catch specific exceptions (`ValueError`, `FileNotFoundError`), read tracebacks bottom-up, and validate outputs with assertions or `pytest`.\n- **OOP Essentials:** Use `__init__` constructors, attributes, and methods when bundling state with behavior; choose plain functions for stateless transformations."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m01_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 1 — Live Practical",
+          "instructions": "Build and debug a CSV/JSON business-data processor, read an external API response and generate a report.",
+          "tools_required": "Python, VS Code, Jupyter Notebook, pip and a selected coding assistant for review."
+        },
+        {
+          "exercise_key": "m01_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 1 — Assignment",
+          "instructions": "Python Data Processing & Reporting Application.",
+          "tools_required": "Python, VS Code, Jupyter Notebook, pip and a selected coding assistant for review."
+        }
+      ]
+    },
+    {
+      "order_index": 2,
+      "title": "Git, GitHub & AI Development Workflow",
+      "level": "beginner",
+      "description": "Syllabus focus: Version control fundamentals, GitHub collaboration, dependency and secret hygiene, and AI coding-agent instructions.",
+      "practical_exercise": "Publish the previous module Python project to GitHub, set up .env, protect secrets and review a code change.",
+      "assignment_text": "Reproducible GitHub Repository and Safe Configuration.",
+      "tools_required": "Git, GitHub and VS Code.",
+      "syllabus_items": [
+        "Version control purpose",
+        "Git vs GitHub",
+        "Repositories",
+        "Clone",
+        "Status",
+        "Add",
+        "Commit",
+        "Push",
+        "Pull",
+        "Basic branching",
+        ".gitignore",
+        "README",
+        "requirements.txt",
+        "Dependency management",
+        "Environment variables and .env",
+        "API key protection",
+        "Basic pull request",
+        "Coding-agent project instructions and AGENTS.md awareness"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Version Control & Core Git Commands",
+          "summary": "Understanding Git vs GitHub and mastering clone, status, add, commit, push, and pull.",
+          "estimated_minutes": 40,
+          "learning_objectives": [
+            "Explain the role of local Git repositories versus remote GitHub hosting.",
+            "Execute the daily Git cycle: clone, status, add, commit, push, and pull."
+          ],
+          "key_concepts": [
+            "Version control purpose",
+            "Git vs GitHub",
+            "Repositories",
+            "Clone",
+            "Status",
+            "Add",
+            "Commit",
+            "Push",
+            "Pull"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Git vs GitHub:** Git tracks snapshots locally; GitHub hosts remote repositories for backup and collaboration.\n- **Core Workflow:** Check state with `git status`, stage changes with `git add`, record atomic history with `git commit -m '...'`, and sync via `git pull` / `git push`."
+        },
+        {
+          "order_index": 2,
+          "title": "Branching, Pull Requests & Documentation",
+          "summary": "Isolating feature changes with branches, reviewing pull requests, and writing clear READMEs.",
+          "estimated_minutes": 35,
+          "learning_objectives": [
+            "Create feature branches and open a basic pull request for code review.",
+            "Document setup and usage steps cleanly in README.md."
+          ],
+          "key_concepts": [
+            "Basic branching",
+            "Basic pull request",
+            "README"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Branching & PRs:** Keep `main` stable by developing changes on short-lived feature branches and merging through pull requests after reviewing diffs.\n- **README:** Every repository needs setup steps, Python version requirements, and run commands."
+        },
+        {
+          "order_index": 3,
+          "title": "Reproducible Dependencies & Secret Protection",
+          "summary": "Using .gitignore, requirements.txt, environment variables, and .env files to protect API keys.",
+          "estimated_minutes": 40,
+          "learning_objectives": [
+            "Exclude virtual environments, logs, databases, and .env files via .gitignore.",
+            "Manage reproducible dependencies in requirements.txt and load secrets safely from environment variables."
+          ],
+          "key_concepts": [
+            ".gitignore",
+            "requirements.txt",
+            "Dependency management",
+            "Environment variables and .env",
+            "API key protection"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Secret Hygiene:** Never hardcode API keys in source files or commit `.env`. Provide a non-secret `.env.example` template instead.\n- **Reproducibility:** Pin or constrain runtime dependencies in `requirements.txt` and configure `.gitignore` before making your first commit."
+        },
+        {
+          "order_index": 4,
+          "title": "Coding-Agent Instructions & AGENTS.md Awareness",
+          "summary": "Guiding AI coding assistants consistently using repository instruction files such as AGENTS.md.",
+          "estimated_minutes": 25,
+          "learning_objectives": [
+            "Understand how AGENTS.md files communicate project conventions and safety guardrails to coding agents."
+          ],
+          "key_concepts": [
+            "Coding-agent project instructions and AGENTS.md awareness"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **AGENTS.md:** Stores repository-level rules—coding style, test commands, architectural boundaries, and restrictions—so AI coding assistants produce consistent, reviewable changes."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m02_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 2 — Live Practical",
+          "instructions": "Publish the previous module Python project to GitHub, set up .env, protect secrets and review a code change.",
+          "tools_required": "Git, GitHub and VS Code."
+        },
+        {
+          "exercise_key": "m02_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 2 — Assignment",
+          "instructions": "Reproducible GitHub Repository and Safe Configuration.",
+          "tools_required": "Git, GitHub and VS Code."
+        }
+      ]
+    },
+    {
+      "order_index": 3,
+      "title": "AI Foundations, LLMs & Emerging Models",
+      "level": "beginner",
+      "description": "Syllabus focus: Core AI/ML concepts, datasets, transformers, LLM internals, model selection, specialized decision models, and local vs hosted execution.",
+      "practical_exercise": "",
+      "assignment_text": "Model Training, Dataset Quality & Model Selection Report.",
+      "tools_required": "Google Teachable Machine (core learner practical), Label Studio (guided), MLflow (guided), Microsoft Foundry and decision model platforms (instructor demonstrations) and optional Ollama.",
+      "syllabus_items": [
+        "What is AI",
+        "ML and deep learning",
+        "Supervised/unsupervised learning",
+        "NLP and computer vision",
+        "Training/validation/inference",
+        "Datasets, data annotation and ground truth",
+        "Transformers conceptual overview",
+        "Foundation/pretrained/fine-tuned models",
+        "Tokens, embeddings and context windows",
+        "Generative LLMs, reasoning models and multimodal models",
+        "Popular model families and limitations",
+        "Hallucination and model selection",
+        "Specialized decision models including Jev as an example",
+        "Typed classification, routing, scoring and confidence",
+        "Local vs hosted models, Ollama and quantization awareness",
+        "Fine-tuning vs RAG",
+        "LoRA/PEFT conceptual awareness"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "AI, Machine Learning & Dataset Fundamentals",
+          "summary": "AI vs ML vs deep learning, supervised/unsupervised paradigms, NLP, CV, and dataset quality.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Distinguish AI, machine learning, and deep learning across supervised and unsupervised tasks.",
+            "Explain training, validation, inference, data annotation, and ground truth quality."
+          ],
+          "key_concepts": [
+            "What is AI",
+            "ML and deep learning",
+            "Supervised/unsupervised learning",
+            "NLP and computer vision",
+            "Training/validation/inference",
+            "Datasets, data annotation and ground truth"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **ML Lifecycle:** Models learn patterns from annotated training data, tune hyperparameters on validation splits, and generate predictions during inference.\n- **Data Quality:** Accurate ground-truth labels directly cap model reliability ('garbage in, garbage out')."
+        },
+        {
+          "order_index": 2,
+          "title": "Transformers, Tokens, Embeddings & Model Families",
+          "summary": "Conceptual transformer architecture, foundation models, tokenization, embeddings, and reasoning/multimodal LLMs.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Describe how tokens, embeddings, and context windows shape LLM behavior and cost.",
+            "Compare generative, reasoning, and multimodal model families along with hallucination limits."
+          ],
+          "key_concepts": [
+            "Transformers conceptual overview",
+            "Foundation/pretrained/fine-tuned models",
+            "Tokens, embeddings and context windows",
+            "Generative LLMs, reasoning models and multimodal models",
+            "Popular model families and limitations",
+            "Hallucination and model selection"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Transformers & Tokens:** Text is broken into subword tokens, mapped to vector embeddings, and processed via self-attention within a bounded context window.\n- **Model Selection:** Balance accuracy, reasoning depth, latency, cost, and hallucination risk when choosing between model families."
+        },
+        {
+          "order_index": 3,
+          "title": "Specialized Decision Models & Local vs Hosted LLMs",
+          "summary": "Decision models (such as Jev), typed routing/scoring, Ollama, quantization, RAG vs fine-tuning, and LoRA/PEFT.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Contrast specialized decision models (classification, routing, scoring, confidence) with open-ended generation.",
+            "Compare local execution (Ollama, quantization) vs hosted APIs, and RAG vs fine-tuning/LoRA."
+          ],
+          "key_concepts": [
+            "Specialized decision models including Jev as an example",
+            "Typed classification, routing, scoring and confidence",
+            "Local vs hosted models, Ollama and quantization awareness",
+            "Fine-tuning vs RAG",
+            "LoRA/PEFT conceptual awareness"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Decision Models:** Deterministic classification, routing, and confidence scoring provide predictable schemas where free-form text is risky.\n- **Adaptation & Hosting:** Use RAG to inject fresh external knowledge; use fine-tuning (e.g., LoRA/PEFT) for style/format behavior. Local models via Ollama use quantization (e.g., 4-bit) to fit consumer hardware."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m03_assignment",
+          "order_index": 1,
+          "exercise_type": "assignment",
+          "title": "Module 3 — Assignment",
+          "instructions": "Model Training, Dataset Quality & Model Selection Report.",
+          "tools_required": "Google Teachable Machine (core learner practical), Label Studio (guided), MLflow (guided), Microsoft Foundry and decision model platforms (instructor demonstrations) and optional Ollama."
+        }
+      ]
+    },
+    {
+      "order_index": 4,
+      "title": "Prompt Engineering, Context Engineering & AI Safety",
+      "level": "beginner",
+      "description": "Syllabus focus: Structured prompt design, context engineering, reusable agent skills, AI safety guardrails, and evaluation rubrics.",
+      "practical_exercise": "",
+      "assignment_text": "Enterprise Customer Support Prompt Quality Lab — versioned prompt, evaluation dataset, results and improvement recommendations.",
+      "tools_required": "Langfuse (primary prompt-lifecycle practical), Promptfoo (guided testing), MLflow (comparative demonstration) and a selected model provider behind an instructor-configured",
+      "syllabus_items": [
+        "Task instructions",
+        "Roles",
+        "Zero-shot/few-shot",
+        "Templates",
+        "Constraints",
+        "Prompt decomposition",
+        "Iterative refinement",
+        "Dynamic variables, structured output schemas, JSON quality and prompt versions",
+        "Context engineering",
+        "Source grounding",
+        "Context windows",
+        "Relevant data",
+        "Information provenance",
+        "Memory/context management",
+        "Reusable instructions and Agent Skills / SKILL.md",
+        "Hallucinations",
+        "Bias",
+        "Privacy",
+        "Prompt injection",
+        "Guardrails",
+        "Safe outputs",
+        "Evaluation datasets and quality rubrics"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Prompt Fundamentals & Structured Outputs",
+          "summary": "Roles, zero-shot/few-shot examples, templates, constraints, decomposition, and JSON schema quality.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Author reusable prompt templates with clear roles, constraints, and few-shot examples.",
+            "Enforce structured JSON schemas and version prompts across iterations."
+          ],
+          "key_concepts": [
+            "Task instructions",
+            "Roles",
+            "Zero-shot/few-shot",
+            "Templates",
+            "Constraints",
+            "Prompt decomposition",
+            "Iterative refinement",
+            "Dynamic variables, structured output schemas, JSON quality and prompt versions"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Prompt Structure:** Specify role, explicit task, output constraints, and few-shot demonstrations. Break complex workflows into decomposed steps.\n- **Versioning:** Track prompt revisions alongside structured JSON schemas so downstream code never breaks silently."
+        },
+        {
+          "order_index": 2,
+          "title": "Context Engineering & Reusable Agent Skills",
+          "summary": "Managing context windows, source grounding, provenance, memory, and SKILL.md instruction packages.",
+          "estimated_minutes": 40,
+          "learning_objectives": [
+            "Select and structure relevant context with clear provenance inside context window limits.",
+            "Understand how reusable Agent Skills (SKILL.md) standardize agent capabilities."
+          ],
+          "key_concepts": [
+            "Context engineering",
+            "Source grounding",
+            "Context windows",
+            "Relevant data",
+            "Information provenance",
+            "Memory/context management",
+            "Reusable instructions and Agent Skills / SKILL.md"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Context Engineering:** Quality depends more on providing accurate, grounded, concise context than clever phrasing alone.\n- **Provenance & Skills:** Preserve source citations and package repeatable instruction sets in `SKILL.md` modules."
+        },
+        {
+          "order_index": 3,
+          "title": "AI Safety, Guardrails & Prompt Evaluation",
+          "summary": "Mitigating hallucinations, bias, privacy leaks, and prompt injection using guardrails and quality rubrics.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Identify prompt injection, bias, privacy, and hallucination risks in LLM applications.",
+            "Apply input/output guardrails and evaluate prompts systematically against datasets and rubrics."
+          ],
+          "key_concepts": [
+            "Hallucinations",
+            "Bias",
+            "Privacy",
+            "Prompt injection",
+            "Guardrails",
+            "Safe outputs",
+            "Evaluation datasets and quality rubrics"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Threat Defense:** Untrusted user/document text must never override system instructions; validate outputs with schema and policy guardrails.\n- **Evaluation:** Measure prompt changes reproducibly using golden test cases and explicit scoring rubrics."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m04_assignment",
+          "order_index": 1,
+          "exercise_type": "assignment",
+          "title": "Module 4 — Assignment",
+          "instructions": "Enterprise Customer Support Prompt Quality Lab — versioned prompt, evaluation dataset, results and improvement recommendations.",
+          "tools_required": "Langfuse (primary prompt-lifecycle practical), Promptfoo (guided testing), MLflow (comparative demonstration) and a selected model provider behind an instructor-configured"
+        }
+      ]
+    },
+    {
+      "order_index": 5,
+      "title": "Multimodal AI & Professional Applications",
+      "level": "beginner",
+      "description": "Syllabus focus: Multimodal document intelligence, enterprise analytics, domain use cases across business functions, and responsible ROI-focused workflows.",
+      "practical_exercise": "",
+      "assignment_text": "Role-Based Enterprise AI Business Solution — workflows for operations, QA, HR, analyst, product or entrepreneurship, supported by outputs and quality checks.",
+      "tools_required": "KNIME (primary student visual data workflow), KNIME AI Extension (guided), Google Cloud Document AI (instructor demo), Microsoft Foundry (instructor demo) and Microsoft Copilot Studio (instructor demo).",
+      "syllabus_items": [
+        "Text/image/audio/video and document intelligence, OCR and extraction, structured data, validation",
+        "Enterprise data cleaning, analytics, reporting and decision support",
+        "AI in QA",
+        "Product",
+        "Operations",
+        "HR",
+        "Marketing and business analysis",
+        "Workflow discovery, human verification, ROI, privacy and responsible application",
+        "Enterprise AI model playgrounds, knowledge assistants and controlled business agents"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Multimodal & Document Intelligence Pipelines",
+          "summary": "Processing text, image, audio, video, OCR extraction, structured validation, and enterprise data cleaning.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Design multimodal pipelines that extract structured, validated fields from documents using OCR.",
+            "Apply enterprise data cleaning for reporting and decision support."
+          ],
+          "key_concepts": [
+            "Text/image/audio/video and document intelligence, OCR and extraction, structured data, validation",
+            "Enterprise data cleaning, analytics, reporting and decision support"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Document Extraction:** Combine OCR/multimodal models with strict schema validation before feeding extracted records into analytics or ERP workflows."
+        },
+        {
+          "order_index": 2,
+          "title": "Enterprise AI Across QA, Product, Ops, HR & Marketing",
+          "summary": "Practical enterprise workflows, human verification, ROI assessment, privacy, and controlled business assistants.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Map AI opportunities across QA, Product, Operations, HR, Marketing, and Business Analysis.",
+            "Evaluate workflow ROI, human-in-the-loop verification, privacy, and controlled business agents."
+          ],
+          "key_concepts": [
+            "AI in QA",
+            "Product",
+            "Operations",
+            "HR",
+            "Marketing and business analysis",
+            "Workflow discovery, human verification, ROI, privacy and responsible application",
+            "Enterprise AI model playgrounds, knowledge assistants and controlled business agents"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Business Adoption:** Start from measurable workflow bottlenecks, enforce human review for high-impact decisions, and protect sensitive corporate/customer data."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m05_assignment",
+          "order_index": 1,
+          "exercise_type": "assignment",
+          "title": "Module 5 — Assignment",
+          "instructions": "Role-Based Enterprise AI Business Solution — workflows for operations, QA, HR, analyst, product or entrepreneurship, supported by outputs and quality checks.",
+          "tools_required": "KNIME (primary student visual data workflow), KNIME AI Extension (guided), Google Cloud Document AI (instructor demo), Microsoft Foundry (instructor demo) and Microsoft Copilot Studio (instructor demo)."
+        }
+      ]
+    },
+    {
+      "order_index": 6,
+      "title": "SQL, Databases & AI Data Fundamentals",
+      "level": "beginner",
+      "description": "Syllabus focus: Relational database design, SQL querying, joins, aggregates, parameterized queries, and Python-to-SQLite integration.",
+      "practical_exercise": "Create a customer-data database, run meaningful queries and connect it to a Python script.",
+      "assignment_text": "Customer Data Query & Analysis Challenge.",
+      "tools_required": "SQLite, DB Browser for SQLite and Python.",
+      "syllabus_items": [
+        "Relational databases",
+        "Tables/records/fields",
+        "Keys and relationships",
+        "SQLite/PostgreSQL awareness",
+        "Create/insert/select/where/order/group by",
+        "Aggregates",
+        "Join basics",
+        "Update/delete",
+        "Nulls",
+        "Parameterized queries",
+        "Validation",
+        "Basic database permissions and text-to-SQL awareness",
+        "Python-to-SQLite integration"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Relational Modeling, Keys & Core SQL Queries",
+          "summary": "Tables, primary/foreign keys, SQLite vs PostgreSQL, CRUD statements, filtering, sorting, and grouping.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Design normalized tables with primary keys, foreign keys, and relationships.",
+            "Write CREATE, INSERT, SELECT, WHERE, ORDER BY, GROUP BY, and aggregate queries."
+          ],
+          "key_concepts": [
+            "Relational databases",
+            "Tables/records/fields",
+            "Keys and relationships",
+            "SQLite/PostgreSQL awareness",
+            "Create/insert/select/where/order/group by",
+            "Aggregates"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Relational Structure:** Primary keys uniquely identify rows; foreign keys enforce referential integrity across related tables.\n- **Analytical SQL:** Combine `WHERE`, `GROUP BY`, `ORDER BY`, and aggregates (`COUNT`, `SUM`, `AVG`) to summarize business metrics."
+        },
+        {
+          "order_index": 2,
+          "title": "Joins, Mutations, Nulls & Python-SQLite Safety",
+          "summary": "Table joins, UPDATE/DELETE, NULL handling, parameterized queries, permissions, text-to-SQL, and Python sqlite3.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Combine multi-table datasets with JOINs and handle NULLs accurately.",
+            "Connect Python to SQLite using parameterized queries to prevent SQL injection."
+          ],
+          "key_concepts": [
+            "Join basics",
+            "Update/delete",
+            "Nulls",
+            "Parameterized queries",
+            "Validation",
+            "Basic database permissions and text-to-SQL awareness",
+            "Python-to-SQLite integration"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Safe Queries:** Always use `?` placeholders in Python `sqlite3` instead of string interpolation, and restrict permissions when exposing text-to-SQL interfaces."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m06_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 6 — Live Practical",
+          "instructions": "Create a customer-data database, run meaningful queries and connect it to a Python script.",
+          "tools_required": "SQLite, DB Browser for SQLite and Python."
+        },
+        {
+          "exercise_key": "m06_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 6 — Assignment",
+          "instructions": "Customer Data Query & Analysis Challenge.",
+          "tools_required": "SQLite, DB Browser for SQLite and Python."
+        }
+      ]
+    },
+    {
+      "order_index": 7,
+      "title": "REST APIs, Postman, Swagger & OpenAPI",
+      "level": "intermediate",
+      "description": "Syllabus focus: HTTP/REST mechanics, authentication, error handling, API contracts, Postman testing, Swagger UI, OpenAPI/YAML, and VLLM awareness.",
+      "practical_exercise": "Call and validate a real sample API using Postman, inspect Swagger/OpenAPI schema and deliberately cause and interpret error responses.",
+      "assignment_text": "API Contract & Negative Test Report.",
+      "tools_required": "Postman, Swagger UI, JSON, OpenAPI and YAML.",
+      "syllabus_items": [
+        "Client-server/HTTP/HTTPS/REST",
+        "Endpoints",
+        "JSON",
+        "GET/POST/PUT/PATCH/DELETE",
+        "Request body",
+        "Headers",
+        "Path/query params",
+        "Status codes",
+        "Authentication and authorization basics",
+        "Bearer tokens",
+        "Errors",
+        "Rate limits",
+        "Testing with Postman collections",
+        "API contracts",
+        "Swagger UI",
+        "OpenAPI and YAML basics",
+        "Virtual Large language Model(VLLM)"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "HTTP, REST Methods, Parameters & Status Codes",
+          "summary": "Client-server architecture, REST verbs, request bodies, headers, path/query params, and HTTP status codes.",
+          "estimated_minutes": 40,
+          "learning_objectives": [
+            "Construct HTTP requests using GET, POST, PUT, PATCH, and DELETE with proper headers and parameters.",
+            "Interpret 2xx, 4xx, and 5xx HTTP status codes and JSON payloads."
+          ],
+          "key_concepts": [
+            "Client-server/HTTP/HTTPS/REST",
+            "Endpoints",
+            "JSON",
+            "GET/POST/PUT/PATCH/DELETE",
+            "Request body",
+            "Headers",
+            "Path/query params",
+            "Status codes"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **REST Semantics:** Use path parameters to identify resources, query parameters for filtering/pagination, and JSON request bodies for creates/updates."
+        },
+        {
+          "order_index": 2,
+          "title": "Auth, Rate Limits, OpenAPI Contracts & Postman",
+          "summary": "Bearer auth, error handling, Postman collections, Swagger UI, OpenAPI YAML, and VLLM awareness.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Test positive and negative API scenarios with Bearer authentication using Postman collections.",
+            "Read OpenAPI YAML contracts in Swagger UI and understand VLLM serving endpoints."
+          ],
+          "key_concepts": [
+            "Authentication and authorization basics",
+            "Bearer tokens",
+            "Errors",
+            "Rate limits",
+            "Testing with Postman collections",
+            "API contracts",
+            "Swagger UI",
+            "OpenAPI and YAML basics",
+            "Virtual Large language Model(VLLM)"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Contracts & Negative Tests:** OpenAPI specs define exact request/response schemas; negative tests verify 401/403/422/429 handling cleanly.\n- **vLLM:** High-throughput LLM inference server exposing OpenAI-compatible REST endpoints."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m07_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 7 — Live Practical",
+          "instructions": "Call and validate a real sample API using Postman, inspect Swagger/OpenAPI schema and deliberately cause and interpret error responses.",
+          "tools_required": "Postman, Swagger UI, JSON, OpenAPI and YAML."
+        },
+        {
+          "exercise_key": "m07_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 7 — Assignment",
+          "instructions": "API Contract & Negative Test Report.",
+          "tools_required": "Postman, Swagger UI, JSON, OpenAPI and YAML."
+        }
+      ]
+    },
+    {
+      "order_index": 8,
+      "title": "FastAPI & Backend Development",
+      "level": "intermediate",
+      "description": "Syllabus focus: Building validated, SQLite-backed FastAPI REST services with Pydantic, Uvicorn, authorization, health checks, streaming, and pytest.",
+      "practical_exercise": "Build a customer/student management API; connect SQLite, validate POST/GET, test in Swagger and Postman and write a small automated test.",
+      "assignment_text": "Tested Database-Backed FastAPI Service.",
+      "tools_required": "FastAPI, Pydantic, Uvicorn, SQLite, Swagger UI, Postman and pytest.",
+      "syllabus_items": [
+        "FastAPI project and Uvicorn",
+        "Routing and REST endpoints",
+        "Query/path/body parameters",
+        "CRUD",
+        "Pydantic models and validation",
+        "Error handling",
+        "SQLite integration",
+        "Environment configs",
+        "Basic authorization",
+        "pytest/TestClient/HTTPX",
+        "Health check",
+        "Streaming/SSE and async concepts"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "FastAPI Routing, Pydantic Validation & CRUD",
+          "summary": "Project structure with Uvicorn, REST routing, typed parameters, Pydantic models, and error handling.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Build CRUD endpoints in FastAPI using Pydantic request/response schemas.",
+            "Handle validation and domain errors cleanly with HTTP status codes."
+          ],
+          "key_concepts": [
+            "FastAPI project and Uvicorn",
+            "Routing and REST endpoints",
+            "Query/path/body parameters",
+            "CRUD",
+            "Pydantic models and validation",
+            "Error handling"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **FastAPI + Pydantic:** Type annotations automatically validate incoming payloads and generate interactive Swagger documentation."
+        },
+        {
+          "order_index": 2,
+          "title": "Persistence, Auth, Async Streaming & Testing",
+          "summary": "SQLite persistence, environment config, basic authorization, health checks, SSE/async, and pytest TestClient.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Connect FastAPI endpoints to SQLite with environment-driven configuration and basic authorization.",
+            "Verify endpoints with pytest, TestClient/HTTPX, health checks, and understand async/SSE streaming."
+          ],
+          "key_concepts": [
+            "SQLite integration",
+            "Environment configs",
+            "Basic authorization",
+            "pytest/TestClient/HTTPX",
+            "Health check",
+            "Streaming/SSE and async concepts"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Production Habits:** Include a `/health` endpoint, test API routes automatically with FastAPI `TestClient`, and use SSE/async for token streaming."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m08_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 8 — Live Practical",
+          "instructions": "Build a customer/student management API; connect SQLite, validate POST/GET, test in Swagger and Postman and write a small automated test.",
+          "tools_required": "FastAPI, Pydantic, Uvicorn, SQLite, Swagger UI, Postman and pytest."
+        },
+        {
+          "exercise_key": "m08_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 8 — Assignment",
+          "instructions": "Tested Database-Backed FastAPI Service.",
+          "tools_required": "FastAPI, Pydantic, Uvicorn, SQLite, Swagger UI, Postman and pytest."
+        }
+      ]
+    },
+    {
+      "order_index": 9,
+      "title": "LLM APIs, SDKs & Decision Model Integration",
+      "level": "intermediate",
+      "description": "Syllabus focus: Programmatic LLM SDK calls, validated JSON outputs, reliability patterns, tool calling, and decision-oriented classifiers vs free-form LLMs.",
+      "practical_exercise": "Implement an LLM-backed categorization endpoint, validate output, handle errors and compare the decision-oriented structured classification concept.",
+      "assignment_text": "AI-Powered Request Classification API.",
+      "tools_required": "Python, FastAPI, Pydantic, model SDK(s) and structured decision-model demonstrations.",
+      "syllabus_items": [
+        "Programmatic model calls",
+        "SDKs",
+        "Authentication",
+        "Structured prompting",
+        "Validated JSON with Pydantic",
+        "Token usage/latency/cost",
+        "Model parameters",
+        "Rate limits/retries/timeouts",
+        "Streaming",
+        "Basic tool calling",
+        "Decision-oriented classifiers vs free-form LLM generation",
+        "Scoring/thresholding and exposing model functionality via FastAPI"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Programmatic LLM Calls, Reliability & Streaming",
+          "summary": "SDK authentication, model parameters, Pydantic JSON validation, usage/cost tracking, retries, and streaming.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Invoke LLM SDKs safely with timeouts, retries, and rate-limit handling.",
+            "Validate structured LLM outputs with Pydantic and track token usage, latency, and cost."
+          ],
+          "key_concepts": [
+            "Programmatic model calls",
+            "SDKs",
+            "Authentication",
+            "Structured prompting",
+            "Validated JSON with Pydantic",
+            "Token usage/latency/cost",
+            "Model parameters",
+            "Rate limits/retries/timeouts",
+            "Streaming"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Resilient Integration:** Always set explicit timeouts, bounded exponential backoff retries, and Pydantic validation on model JSON responses."
+        },
+        {
+          "order_index": 2,
+          "title": "Tool Calling & Decision-Oriented Model APIs",
+          "summary": "Basic tool calling, decision classifiers vs free-form generation, thresholding, and FastAPI exposure.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Implement basic tool calling and compare typed decision classifiers against free-form generation.",
+            "Apply confidence scoring/thresholding and expose model services via FastAPI."
+          ],
+          "key_concepts": [
+            "Basic tool calling",
+            "Decision-oriented classifiers vs free-form LLM generation",
+            "Scoring/thresholding and exposing model functionality via FastAPI"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Decision Engineering:** Use confidence thresholds to route uncertain classifications to human review or fallback logic."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m09_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 9 — Live Practical",
+          "instructions": "Implement an LLM-backed categorization endpoint, validate output, handle errors and compare the decision-oriented structured classification concept.",
+          "tools_required": "Python, FastAPI, Pydantic, model SDK(s) and structured decision-model demonstrations."
+        },
+        {
+          "exercise_key": "m09_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 9 — Assignment",
+          "instructions": "AI-Powered Request Classification API.",
+          "tools_required": "Python, FastAPI, Pydantic, model SDK(s) and structured decision-model demonstrations."
+        }
+      ]
+    },
+    {
+      "order_index": 10,
+      "title": "Workflow Automation with n8n",
+      "level": "intermediate",
+      "description": "Syllabus focus: Visual workflow orchestration with n8n, webhooks, branching, FastAPI/AI integration, human approval routing, error retries, and MCP awareness.",
+      "practical_exercise": "Design a visual customer request workflow; call an AI classifier and FastAPI, route a result, require human approval and simulate failure and retry.",
+      "assignment_text": "AI Business Process Automation Workflow.",
+      "tools_required": "n8n, FastAPI and HTTP APIs.",
+      "syllabus_items": [
+        "Automation vs agents",
+        "Triggers",
+        "Nodes and branching",
+        "Webhooks",
+        "Scheduling",
+        "HTTP requests",
+        "Transformations",
+        "External API integration",
+        "AI model calls",
+        "Connecting FastAPI",
+        "Document/customer processing",
+        "Approval routing",
+        "Retry/error handling",
+        "Execution logs",
+        "MCP integration awareness and a brief comparison to other automation platforms"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "n8n Core Workflows, Triggers & API Nodes",
+          "summary": "Deterministic automation vs agents, triggers, webhooks, schedules, HTTP nodes, and data transformations.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Explain when deterministic workflow automation is preferable to autonomous agents.",
+            "Build n8n flows using webhooks, schedules, branching, transformations, and HTTP requests."
+          ],
+          "key_concepts": [
+            "Automation vs agents",
+            "Triggers",
+            "Nodes and branching",
+            "Webhooks",
+            "Scheduling",
+            "HTTP requests",
+            "Transformations",
+            "External API integration"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Deterministic Flows:** Use n8n triggers and branching nodes for predictable, auditable business integrations."
+        },
+        {
+          "order_index": 2,
+          "title": "AI Nodes, FastAPI, Approvals & Error Recovery",
+          "summary": "Connecting AI calls and FastAPI backends, human approval routing, retry/logs, and MCP awareness.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Connect n8n workflows to FastAPI services and AI model calls with human-approval routing.",
+            "Inspect execution logs, configure error retries, and understand MCP integration in automation."
+          ],
+          "key_concepts": [
+            "AI model calls",
+            "Connecting FastAPI",
+            "Document/customer processing",
+            "Approval routing",
+            "Retry/error handling",
+            "Execution logs",
+            "MCP integration awareness and a brief comparison to other automation platforms"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Operational Reliability:** Pair AI classification steps with human approval gates, dead-letter/retry branches, and execution log monitoring."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m10_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 10 — Live Practical",
+          "instructions": "Design a visual customer request workflow; call an AI classifier and FastAPI, route a result, require human approval and simulate failure and retry.",
+          "tools_required": "n8n, FastAPI and HTTP APIs."
+        },
+        {
+          "exercise_key": "m10_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 10 — Assignment",
+          "instructions": "AI Business Process Automation Workflow.",
+          "tools_required": "n8n, FastAPI and HTTP APIs."
+        }
+      ]
+    },
+    {
+      "order_index": 11,
+      "title": "RAG & Knowledge Assistants with LangChain",
+      "level": "intermediate",
+      "description": "Syllabus focus: Retrieval-Augmented Generation architecture, document ingestion, chunking, embeddings, FAISS/Chroma, citations, tuning, and RAG evaluation.",
+      "practical_exercise": "Ingest PDF documents, construct a LangChain retrieval pipeline, retrieve cited answers and compare bad/good retrieval cases.",
+      "assignment_text": "Document-Grounded Knowledge Assistant.",
+      "tools_required": "LangChain, Python, FAISS/Chroma, model/embedding SDKs and n8n.",
+      "syllabus_items": [
+        "RAG vs tuning/prompting",
+        "Ingesting documents",
+        "Parsing/chunking/metadata",
+        "Embedding and semantic similarity",
+        "FAISS/Chroma vector search",
+        "Retrievers",
+        "LangChain document loaders/text splitters/prompts",
+        "Grounded answers and citations",
+        "Tuning top-k/chunks",
+        "Hybrid search/reranking awareness",
+        "Access permissions and basic RAG evaluation",
+        "Visual RAG comparison using n8n"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Document Ingestion, Chunking & Vector Indexing",
+          "summary": "RAG vs fine-tuning, loaders, parsing, chunking with metadata, embeddings, and FAISS/Chroma stores.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Choose RAG over prompting/fine-tuning for grounded knowledge tasks.",
+            "Build a LangChain ingestion pipeline with text splitters, metadata, embeddings, and FAISS/Chroma."
+          ],
+          "key_concepts": [
+            "RAG vs tuning/prompting",
+            "Ingesting documents",
+            "Parsing/chunking/metadata",
+            "Embedding and semantic similarity",
+            "FAISS/Chroma vector search",
+            "LangChain document loaders/text splitters/prompts"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Chunking & Metadata:** Chunk size, overlap, and preserved metadata (source file, page number) strongly determine retrieval accuracy."
+        },
+        {
+          "order_index": 2,
+          "title": "Retrievers, Grounded Citations, Tuning & Security",
+          "summary": "Retrievers, citations, top-k tuning, hybrid/reranking awareness, permissions, RAG evaluation, and n8n comparison.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Tune top-k and chunk strategies to produce grounded answers with verifiable citations.",
+            "Understand hybrid search, reranking, document access permissions, and basic RAG evaluation."
+          ],
+          "key_concepts": [
+            "Retrievers",
+            "Grounded answers and citations",
+            "Tuning top-k/chunks",
+            "Hybrid search/reranking awareness",
+            "Access permissions and basic RAG evaluation",
+            "Visual RAG comparison using n8n"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Grounding & Access Control:** Filter retrieved chunks by user permissions before sending context to the LLM, and require explicit source citations."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m11_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 11 — Live Practical",
+          "instructions": "Ingest PDF documents, construct a LangChain retrieval pipeline, retrieve cited answers and compare bad/good retrieval cases.",
+          "tools_required": "LangChain, Python, FAISS/Chroma, model/embedding SDKs and n8n."
+        },
+        {
+          "exercise_key": "m11_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 11 — Assignment",
+          "instructions": "Document-Grounded Knowledge Assistant.",
+          "tools_required": "LangChain, Python, FAISS/Chroma, model/embedding SDKs and n8n."
+        }
+      ]
+    },
+    {
+      "order_index": 12,
+      "title": "Agentic AI & LangGraph Orchestration",
+      "level": "advanced",
+      "description": "Syllabus focus: Agent planning, tool schemas, stateful LangGraph orchestration, human-in-the-loop approvals, multi-agent delegation, and failure recovery.",
+      "practical_exercise": "Build an agent with a safe external tool, graph orchestration, conditional state and human approval; inspect the execution trace.",
+      "assignment_text": "Tool-Enabled AI Support or Research Agent.",
+      "tools_required": "Python, LangGraph, LangChain integrations, FastAPI and a selected model SDK.",
+      "syllabus_items": [
+        "Agent vs workflow",
+        "Planning",
+        "Task decomposition",
+        "Tool/function calling",
+        "Tool schemas and execution",
+        "State/memory/checkpointing",
+        "LangGraph nodes/edges/conditional routing",
+        "Tool loops",
+        "Human approval",
+        "Durable execution awareness",
+        "Multi-agent delegation",
+        "Supervisor patterns",
+        "Agent Skills/Deep Agents awareness",
+        "Tracing and failure recovery"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Agent Planning, Tool Schemas & State Checkpointing",
+          "summary": "Agents vs workflows, task decomposition, function calling, tool schemas, and durable state.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Design safe typed tool schemas and bounded tool-calling loops.",
+            "Manage agent state, memory, and checkpointing across multi-step tasks."
+          ],
+          "key_concepts": [
+            "Agent vs workflow",
+            "Planning",
+            "Task decomposition",
+            "Tool/function calling",
+            "Tool schemas and execution",
+            "State/memory/checkpointing"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Tool Safety:** Validate all tool inputs against strict schemas and bound maximum iteration steps to prevent runaway agent loops."
+        },
+        {
+          "order_index": 2,
+          "title": "LangGraph Orchestration, Multi-Agent & Recovery",
+          "summary": "Nodes/edges/conditional routing, human approval, supervisor delegation, deep agents awareness, and tracing.",
+          "estimated_minutes": 50,
+          "learning_objectives": [
+            "Construct stateful LangGraph flows with conditional routing, tool loops, and human approval interrupts.",
+            "Apply supervisor/multi-agent delegation patterns with execution tracing and failure recovery."
+          ],
+          "key_concepts": [
+            "LangGraph nodes/edges/conditional routing",
+            "Tool loops",
+            "Human approval",
+            "Durable execution awareness",
+            "Multi-agent delegation",
+            "Supervisor patterns",
+            "Agent Skills/Deep Agents awareness",
+            "Tracing and failure recovery"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Graph Control:** LangGraph turns opaque agent loops into inspectable state machines with checkpoints and human-in-the-loop pauses."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m12_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 12 — Live Practical",
+          "instructions": "Build an agent with a safe external tool, graph orchestration, conditional state and human approval; inspect the execution trace.",
+          "tools_required": "Python, LangGraph, LangChain integrations, FastAPI and a selected model SDK."
+        },
+        {
+          "exercise_key": "m12_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 12 — Assignment",
+          "instructions": "Tool-Enabled AI Support or Research Agent.",
+          "tools_required": "Python, LangGraph, LangChain integrations, FastAPI and a selected model SDK."
+        }
+      ]
+    },
+    {
+      "order_index": 13,
+      "title": "MCP, A2A & Agent Interoperability",
+      "level": "advanced",
+      "description": "Syllabus focus: Model Context Protocol (MCP) servers/clients, JSON-RPC, Agent-to-Agent (A2A) protocol, Agent Cards, interoperability, and security.",
+      "practical_exercise": "Build/connect a local MCP tool and test operation; inspect an A2A Agent Card and demonstrate task exchange with compatible services.",
+      "assignment_text": "MCP Integration Lab + A2A Interoperability Explanation.",
+      "tools_required": "MCP Python SDK, A2A reference SDK/examples, Python and FastAPI.",
+      "syllabus_items": [
+        "MCP hosts/clients/servers",
+        "Tools/resources/prompts",
+        "Discovery and schemas",
+        "JSON-RPC",
+        "Local/remote transport",
+        "Permissions",
+        "Compatible current versions",
+        "Implementing/connecting a minimal MCP server/tool",
+        "A2A vs MCP",
+        "Agent Card",
+        "Agents",
+        "Messages/tasks/artifacts",
+        "Independent agent-to-agent delegation",
+        "Security",
+        "Interoperability",
+        "Agent Skills distinct from protocols and agent-to-user UI awareness"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Model Context Protocol (MCP) Architecture & Servers",
+          "summary": "MCP hosts, clients, servers, tools/resources/prompts, JSON-RPC transports, permissions, and building a minimal server.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Explain MCP host/client/server roles and tool/resource/prompt primitives.",
+            "Implement and test a minimal MCP server/tool with schema discovery and permission checks."
+          ],
+          "key_concepts": [
+            "MCP hosts/clients/servers",
+            "Tools/resources/prompts",
+            "Discovery and schemas",
+            "JSON-RPC",
+            "Local/remote transport",
+            "Permissions",
+            "Compatible current versions",
+            "Implementing/connecting a minimal MCP server/tool"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **MCP Standard:** MCP standardizes how AI hosts/clients discover and invoke external tools, resources, and prompts over JSON-RPC."
+        },
+        {
+          "order_index": 2,
+          "title": "A2A Protocol, Agent Cards & Interoperability",
+          "summary": "A2A vs MCP, Agent Cards, messages/tasks/artifacts, agent delegation, security, and Agent Skills vs protocols.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Contrast MCP (agent-to-tool) with A2A (independent agent-to-agent task delegation).",
+            "Inspect A2A Agent Cards, messages/tasks/artifacts, security boundaries, and agent-to-user UI concepts."
+          ],
+          "key_concepts": [
+            "A2A vs MCP",
+            "Agent Card",
+            "Agents",
+            "Messages/tasks/artifacts",
+            "Independent agent-to-agent delegation",
+            "Security",
+            "Interoperability",
+            "Agent Skills distinct from protocols and agent-to-user UI awareness"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Complementary Protocols:** Use MCP to equip an agent with tools/data, and A2A to coordinate tasks and artifacts between independent agents."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m13_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 13 — Live Practical",
+          "instructions": "Build/connect a local MCP tool and test operation; inspect an A2A Agent Card and demonstrate task exchange with compatible services.",
+          "tools_required": "MCP Python SDK, A2A reference SDK/examples, Python and FastAPI."
+        },
+        {
+          "exercise_key": "m13_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 13 — Assignment",
+          "instructions": "MCP Integration Lab + A2A Interoperability Explanation.",
+          "tools_required": "MCP Python SDK, A2A reference SDK/examples, Python and FastAPI."
+        }
+      ]
+    },
+    {
+      "order_index": 14,
+      "title": "AI Evaluation, Testing, Security & Governance",
+      "level": "advanced",
+      "description": "Syllabus focus: Golden datasets, RAG & agent evaluations (Ragas, Promptfoo, pytest), prompt injection defense, privacy, fairness, and AI governance.",
+      "practical_exercise": "Create evaluation cases, execute a Ragas or Promptfoo suite on a project, analyze failures and test a controlled injection/security scenario.",
+      "assignment_text": "AI Quality, Evaluation & Safety Report.",
+      "tools_required": "Ragas, Promptfoo, pytest and Langfuse dashboards as available.",
+      "syllabus_items": [
+        "Golden datasets",
+        "Deterministic/LLM-as-judge/human evaluation",
+        "Relevance/factuality/faithfulness",
+        "Retrieval metrics and answer grounding",
+        "RAG testing",
+        "Agent task/tool evaluation and regressions",
+        "Ragas and Promptfoo",
+        "pytest testing",
+        "Quality reports",
+        "Prompt injection",
+        "Sensitive data",
+        "Tool security",
+        "Privacy",
+        "Fairness",
+        "Accountability and AI governance"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Evaluation Frameworks: Golden Datasets, Ragas, Promptfoo & pytest",
+          "summary": "Deterministic/LLM-as-judge/human evals, RAG faithfulness/grounding metrics, agent regressions, and quality reports.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Build golden evaluation datasets combining deterministic pytest checks and LLM-as-judge metrics.",
+            "Measure RAG faithfulness/relevance and detect agent task/tool regressions with Ragas and Promptfoo."
+          ],
+          "key_concepts": [
+            "Golden datasets",
+            "Deterministic/LLM-as-judge/human evaluation",
+            "Relevance/factuality/faithfulness",
+            "Retrieval metrics and answer grounding",
+            "RAG testing",
+            "Agent task/tool evaluation and regressions",
+            "Ragas and Promptfoo",
+            "pytest testing",
+            "Quality reports"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Regression Gates:** Run automated evaluation suites on golden datasets before shipping prompt, retriever, or model updates."
+        },
+        {
+          "order_index": 2,
+          "title": "AI Security, Tool Hardening & Governance",
+          "summary": "Prompt injection, sensitive data leakage, tool security, privacy, fairness, accountability, and governance.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Test and mitigate prompt injection, sensitive data exposure, and unsafe tool invocations.",
+            "Apply privacy, fairness, accountability, and AI governance principles."
+          ],
+          "key_concepts": [
+            "Prompt injection",
+            "Sensitive data",
+            "Tool security",
+            "Privacy",
+            "Fairness",
+            "Accountability and AI governance"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Defense in Depth:** Enforce least-privilege tool permissions, PII redaction, and auditable decision logs."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m14_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 14 — Live Practical",
+          "instructions": "Create evaluation cases, execute a Ragas or Promptfoo suite on a project, analyze failures and test a controlled injection/security scenario.",
+          "tools_required": "Ragas, Promptfoo, pytest and Langfuse dashboards as available."
+        },
+        {
+          "exercise_key": "m14_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 14 — Assignment",
+          "instructions": "AI Quality, Evaluation & Safety Report.",
+          "tools_required": "Ragas, Promptfoo, pytest and Langfuse dashboards as available."
+        }
+      ]
+    },
+    {
+      "order_index": 15,
+      "title": "Deployment(GCP), LLMOps & Observability",
+      "level": "advanced",
+      "description": "Syllabus focus: Containerization with Docker, dev/staging/prod environments, CI/CD, health checks, tracing with OpenTelemetry/Langfuse, and incident runbooks.",
+      "practical_exercise": "Containerize and run a FastAPI AI service, use an accessible staging deployment, check endpoints, inspect traces and diagnose a simulated failure.",
+      "assignment_text": "Deployed AI Service and Operations Evidence.",
+      "tools_required": "Docker, FastAPI, GitHub Actions, Langfuse, logs and OpenTelemetry where suitable.",
+      "syllabus_items": [
+        "Dev/staging/production",
+        "App packaging",
+        "Uvicorn",
+        "Environment configuration and secrets",
+        "Docker image/container basics",
+        "Deployment options",
+        "API health checks",
+        "GitHub Actions CI/CD concepts",
+        "Rollback",
+        "Logs",
+        "Latency/token usage",
+        "Traces",
+        "OpenTelemetry/Langfuse",
+        "Timeouts/rate limits/retries",
+        "Incident investigation",
+        "Runbooks and drift awareness"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Packaging, Docker, Environments & CI/CD",
+          "summary": "Dev/staging/prod promotion, Uvicorn, secret configs, Docker containers, health checks, GitHub Actions, and rollbacks.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Package and containerize a FastAPI AI service using Docker with externalized environment secrets.",
+            "Design CI/CD pipelines, health checks, and safe rollback procedures across dev/staging/production."
+          ],
+          "key_concepts": [
+            "Dev/staging/production",
+            "App packaging",
+            "Uvicorn",
+            "Environment configuration and secrets",
+            "Docker image/container basics",
+            "Deployment options",
+            "API health checks",
+            "GitHub Actions CI/CD concepts",
+            "Rollback"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Reproducible Deployments:** Pin dependencies in containers, keep secrets out of images, and gate rollouts with automated health checks."
+        },
+        {
+          "order_index": 2,
+          "title": "LLMOps Observability, Tracing & Incident Runbooks",
+          "summary": "Structured logs, latency/token metrics, OpenTelemetry/Langfuse traces, timeouts/retries, incident diagnosis, and drift.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Instrument AI services with logs, latency/token tracking, and OpenTelemetry/Langfuse traces.",
+            "Diagnose failures systematically using runbooks and monitor model/data drift."
+          ],
+          "key_concepts": [
+            "Logs",
+            "Latency/token usage",
+            "Traces",
+            "OpenTelemetry/Langfuse",
+            "Timeouts/rate limits/retries",
+            "Incident investigation",
+            "Runbooks and drift awareness"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Observability:** Correlate request IDs across logs and LLM traces so latency spikes, token surges, or provider outages are diagnosed rapidly."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m15_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 15 — Live Practical",
+          "instructions": "Containerize and run a FastAPI AI service, use an accessible staging deployment, check endpoints, inspect traces and diagnose a simulated failure.",
+          "tools_required": "Docker, FastAPI, GitHub Actions, Langfuse, logs and OpenTelemetry where suitable."
+        },
+        {
+          "exercise_key": "m15_assignment",
+          "order_index": 2,
+          "exercise_type": "assignment",
+          "title": "Module 15 — Assignment",
+          "instructions": "Deployed AI Service and Operations Evidence.",
+          "tools_required": "Docker, FastAPI, GitHub Actions, Langfuse, logs and OpenTelemetry where suitable."
+        }
+      ]
+    },
+    {
+      "order_index": 16,
+      "title": "AI-Assisted Product Building, Capstone & Career Readiness",
+      "level": "advanced",
+      "description": "Syllabus focus: Product discovery, PRDs, spec-driven AI-assisted engineering, end-to-end capstone delivery, cloud deployment overview (AWS/Azure/GCP), and career tracks.",
+      "practical_exercise": "Create a practical feature specification, modify an existing app with an AI coding assistant, demonstrate an integrated solution and review capstone evidence.",
+      "assignment_text": "FINAL CAPSTONE: Independently assessed AI solution appropriate to the pathway, with functional output, evaluation evidence, deployment/controlled run, monitoring/incident check, README and live demonstration.",
+      "tools_required": "Chosen coding assistant, project stack from modules, GitHub, deployment and evaluation tools.",
+      "syllabus_items": [
+        "Problem discovery",
+        "Requirements and user research",
+        "PRD",
+        "User stories",
+        "Acceptance criteria",
+        "MVP scope",
+        "UI/UX flows",
+        "AI-assisted coding and specification-driven development",
+        "Project instruction files/AGENTS.md",
+        "Iterative development",
+        "Frontend-backend integration",
+        "Security/testing",
+        "Deployment",
+        "Demo",
+        "Documentation",
+        "Responsible AI and ROI awareness",
+        "Overview of applied AI, QA, automation, product and engineering career tracks",
+        "GitHub portfolio and explaining project decisions",
+        "Only Deployment will be shown with ALL THREE AWS/AZURE/ GCP clouds"
+      ],
+      "topics": [
+        {
+          "order_index": 1,
+          "title": "Product Discovery, PRDs & Spec-Driven AI Development",
+          "summary": "Problem discovery, PRDs, user stories, acceptance criteria, MVP scoping, UI/UX flows, and AGENTS.md workflows.",
+          "estimated_minutes": 45,
+          "learning_objectives": [
+            "Translate user problems into crisp PRDs, user stories, acceptance criteria, and MVP scope.",
+            "Drive iterative AI-assisted coding cleanly using specification-driven workflows and AGENTS.md."
+          ],
+          "key_concepts": [
+            "Problem discovery",
+            "Requirements and user research",
+            "PRD",
+            "User stories",
+            "Acceptance criteria",
+            "MVP scope",
+            "UI/UX flows",
+            "AI-assisted coding and specification-driven development",
+            "Project instruction files/AGENTS.md"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Spec-Driven Delivery:** Clear acceptance criteria and modular boundaries prevent AI-assisted coding drift."
+        },
+        {
+          "order_index": 2,
+          "title": "End-to-End Integration, Multi-Cloud Deployment & Career Readiness",
+          "summary": "Integration, security/testing, AWS/Azure/GCP deployment demo awareness, responsible AI ROI, and career portfolio.",
+          "estimated_minutes": 50,
+          "learning_objectives": [
+            "Integrate, test, secure, deploy, and document a capstone AI product with responsible ROI framing.",
+            "Present GitHub portfolio architecture decisions across applied AI, QA, automation, product, and engineering tracks."
+          ],
+          "key_concepts": [
+            "Iterative development",
+            "Frontend-backend integration",
+            "Security/testing",
+            "Deployment",
+            "Demo",
+            "Documentation",
+            "Responsible AI and ROI awareness",
+            "Overview of applied AI, QA, automation, product and engineering career tracks",
+            "GitHub portfolio and explaining project decisions",
+            "Only Deployment will be shown with ALL THREE AWS/AZURE/ GCP clouds"
+          ],
+          "lesson_markdown": "### Draft Learning Material\nThis section provides draft study notes aligned to the FLM syllabus topics listed under Key Concepts.\n\n- **Capstone Readiness:** Combine functional output, automated tests/evals, monitoring checks, and a clear README explaining engineering trade-offs."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_key": "m16_live_practical",
+          "order_index": 1,
+          "exercise_type": "live_practical",
+          "title": "Module 16 — Live Practical",
+          "instructions": "Create a practical feature specification, modify an existing app with an AI coding assistant, demonstrate an integrated solution and review capstone evidence.",
+          "tools_required": "Chosen coding assistant, project stack from modules, GitHub, deployment and evaluation tools."
+        },
+        {
+          "exercise_key": "m16_final_capstone",
+          "order_index": 2,
+          "exercise_type": "final_capstone",
+          "title": "Module 16 — Final Capstone",
+          "instructions": "Independently assessed AI solution appropriate to the pathway, with functional output, evaluation evidence, deployment/controlled run, monitoring/incident check, README and live demonstration.",
+          "tools_required": "Chosen coding assistant, project stack from modules, GitHub, deployment and evaluation tools."
+        }
+      ]
+    }
+  ]
+}
