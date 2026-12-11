@@ -81,13 +81,17 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         from learnmate.services.notes_service import NotesService
+        from learnmate.services.quiz_service import QuizService
         from learnmate.services.tutor_service import TutorService
+        from learnmate.services.video_service import VideoService
         from learnmate.ui.app import LearnMateApp
 
         curriculum_service = CurriculumService(db_manager, config.base_dir)
         progress_service = ProgressService(db_manager)
         tutor_service = TutorService(db_manager, config)
         notes_service = NotesService(db_manager, config)
+        video_service = VideoService(db_manager, config)
+        quiz_service = QuizService(db_manager, config)
         app = LearnMateApp(
             config=config,
             db_manager=db_manager,
@@ -95,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
             progress_service=progress_service,
             tutor_service=tutor_service,
             notes_service=notes_service,
+            video_service=video_service,
+            quiz_service=quiz_service,
         )
         app.mainloop()
         return 0

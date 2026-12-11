@@ -6,7 +6,11 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
-from learnmate.core.models import DashboardSummary, ModuleSummary
+from learnmate.core.models import (
+    DashboardSummary,
+    LearningAnalyticsSummary,
+    ModuleSummary,
+)
 from learnmate.ui import theme
 from learnmate.ui.components.widgets import (
     MetricCard,
@@ -33,6 +37,7 @@ class MyProgressView(ctk.CTkScrollableFrame):
         self,
         summary: DashboardSummary,
         modules: list[ModuleSummary],
+        analytics: LearningAnalyticsSummary | None = None,
     ) -> None:
         """Render course-wide and per-module completion figures from SQLite."""
         for w in self.winfo_children():
@@ -70,6 +75,48 @@ class MyProgressView(ctk.CTkScrollableFrame):
         )
         list_card.grid(row=2, column=0, sticky="ew", pady=(0, 12))
         list_card.grid_columnconfigure(0, weight=1)
+
+        if analytics is not None:
+            ana_card = ctk.CTkFrame(
+                self,
+                fg_color=theme.BG_SURFACE,
+                border_width=1,
+                border_color=theme.BORDER_SUBTLE,
+                corner_radius=10,
+            )
+            ana_card.grid(row=3, column=0, sticky="ew", pady=(0, 12))
+            ana_card.grid_columnconfigure(0, weight=1)
+
+            ctk.CTkLabel(
+                ana_card,
+                text="Learning Analytics & Recommendations",
+                font=theme.font_heading(),
+                text_color=theme.TEXT_PRIMARY,
+                anchor="w",
+            ).grid(row=0, column=0, sticky="w", padx=16, pady=(12, 6))
+
+            rec_text = (
+                f"M{analytics.recommended_topic.module_order}.{analytics.recommended_topic.order_index}: "
+                f"{analytics.recommended_topic.title}"
+                if analytics.recommended_topic is not None
+                else "All syllabus topics completed!"
+            )
+            ana_summary = (
+                f"Quizzes Taken: {analytics.total_quizzes_taken}  ·  "
+                f"Avg Quiz Score: {analytics.average_quiz_score:.1f}%  ·  "
+                f"Smart Notes: {analytics.total_notes}  ·  "
+                f"Videos Watched: {analytics.watched_videos}/{analytics.total_videos}\n"
+                f"Recommended Next Focus: {rec_text}"
+            )
+            ctk.CTkLabel(
+                ana_card,
+                text=ana_summary,
+                font=theme.font_body(),
+                text_color=theme.TEXT_SECONDARY,
+                anchor="w",
+                justify="left",
+                wraplength=640,
+            ).grid(row=1, column=0, sticky="w", padx=16, pady=(0, 14))
 
         ctk.CTkLabel(
             list_card,

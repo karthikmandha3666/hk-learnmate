@@ -24,7 +24,9 @@ from learnmate.db.seed import seed_curriculum
 from learnmate.services.curriculum_service import CurriculumService
 from learnmate.services.notes_service import NotesService
 from learnmate.services.progress_service import ProgressService
+from learnmate.services.quiz_service import QuizService
 from learnmate.services.tutor_service import TutorService
+from learnmate.services.video_service import VideoService
 from learnmate.ui.app import LearnMateApp
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -52,6 +54,8 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
     progress_service = ProgressService(db_manager)
     tutor_service = TutorService(db_manager, config)
     notes_service = NotesService(db_manager, config)
+    video_service = VideoService(db_manager, config)
+    quiz_service = QuizService(db_manager, config)
     mp.setattr(
         tutor_service,
         "get_ollama_status",
@@ -73,6 +77,8 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
             progress_service=progress_service,
             tutor_service=tutor_service,
             notes_service=notes_service,
+            video_service=video_service,
+            quiz_service=quiz_service,
         )
     except tk.TclError as exc:
         mp.undo()
@@ -80,14 +86,14 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
 
     app.withdraw()
     app.update_idletasks()
-    yield app, curriculum_service, progress_service, tutor_service, notes_service
+    yield app, curriculum_service, progress_service, tutor_service, notes_service, video_service, quiz_service
     app.destroy()
     mp.undo()
 
 
 def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
-    """All views render, resize cleanly, and persist lesson, exercise, tutor, notes, and theme state."""
-    app, curriculum, progress, tutor, notes = app_instance
+    """All views render, resize cleanly, and persist lesson, exercise, tutor, notes, videos, quizzes, and theme."""
+    app, curriculum, progress, tutor, notes, videos, quizzes = app_instance
 
     # Verify responsive resize from 1280x800 down to 1024x680
     app.geometry("1024x680")
@@ -99,6 +105,8 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
         "course_explorer",
         "ai_tutor",
         "notes",
+        "videos",
+        "quizzes",
         "exercises",
         "progress",
         "settings",
@@ -155,13 +163,34 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
     app.update_idletasks()
     notes_view._handle_view_mode_toggle("Edit")  # type: ignore[attr-defined]
 
+    # Save video & generate offline quiz, then inspect analytics on My Progress
+    videos.save_video(
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        topic_id=first_topic.id,
+        title="Intro Video",
+        channel="FLM",
+    )
+    app.navigate_to("videos")
+    app.update_idletasks()
+    assert app.current_route == "videos"
+
+    quiz, qs = quizzes.generate_quiz(first_topic.id, use_ai=False)
+    quizzes.submit_attempt(quiz.id, {q.id: q.correct_answer for q in qs})
+    app.navigate_to("quizzes")
+    app.update_idletasks()
+    assert app.current_route == "quizzes"
+
+    app.navigate_to("progress")
+    app.update_idletasks()
+    assert app.current_route == "progress"
+
 
 def test_markdown_viewer_renders_without_raw_markers(app_instance) -> None:
     """MarkdownViewer renders headings, lists, bold/italic, inline code, and code blocks cleanly."""
     import tkinter as tk
     from learnmate.ui.components.markdown_viewer import MarkdownViewer
 
-    app, _, _, _, _ = app_instance
+    app, *_ = app_instance
     sample_md = (
         "## Overview\n\n"
         "Use **clean** *typed* `python` code.\n\n"
@@ -206,7 +235,7 @@ def test_navigation_error_displays_banner_without_crashing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Service errors during navigation render an error banner cleanly."""
-    app, _, progress, _, _ = app_instance
+    app, _, progress, *_ = app_instance
     monkeypatch.setattr(
         progress,
         "get_dashboard_summary",
@@ -224,7 +253,7 @@ def test_ai_tutor_streaming_reply_persists_and_renders(
     """Sending a prompt in AITutorView streams via worker thread and persists to SQLite."""
     import time
 
-    app, curriculum, _, tutor, _ = app_instance
+    app, curriculum, _, tutor, *_ = app_instance
     topic = curriculum.list_topics(curriculum.list_modules()[0].id)[0]
     app.open_tutor(topic.id)
     app.update_idletasks()

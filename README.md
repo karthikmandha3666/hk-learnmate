@@ -4,7 +4,7 @@
 
 HK LearnMate is a local-first Python desktop application built with CustomTkinter and SQLite to guide structured AI Engineering and Agentic AI learning from the official 16-module FLM syllabus.
 
-> **Current Status:** Phase 2 Complete — Foundation, SQLite Migrations (`001`–`003`), Official 16-Module FLM Curriculum Engine (`39` topics, `29` independent exercises), CustomTkinter Desktop UI, Rich Markdown Lesson Viewer, and High-DPI Window Support.
+> **Current Status:** Phase 5 Complete — Foundation, SQLite Migrations (`001`–`004`), Official 16-Module FLM Curriculum Engine (`39` topics, `29` independent exercises), Local AI Tutor (Ollama `qwen2.5:1.5b` / `gemma3:1b` streaming + chat history), Smart Notes & Markdown Export, Video Learning (YouTube discovery, transcripts & AI summaries), Quizzes & Assessments, Learning Analytics, and High-DPI Desktop UI.
 
 ---
 
@@ -25,12 +25,12 @@ HK LearnMate/
 │   ├── logging_setup.py        # Console + rotating file logging with redaction
 │   ├── core/                   # Domain models & exceptions
 │   ├── db/                     # SQLite connection manager, migrations, seed & repos
-│   ├── services/               # Curriculum & progress business logic services
-│   ├── integrations/           # External adapters (reserved for Phase 3+)
+│   ├── services/               # Curriculum, progress, AI tutor, notes, video & quiz services
+│   ├── integrations/           # Local Ollama streaming client & YouTube discovery/transcripts
 │   └── ui/                     # CustomTkinter desktop shell, components, views & windowing
 └── tests/
-    ├── unit/                   # Config, logging, PDF validation, Markdown & windowing tests
-    ├── integration/            # DB, migrations, seeding, progress & bootstrap tests
+    ├── unit/                   # Config, logging, PDF, Markdown, windowing, Ollama & YouTube tests
+    ├── integration/            # DB, migrations, curriculum, tutor, notes, video & quiz tests
     └── ui/                     # Desktop UI navigation, resizing & error-handling tests
 ```
 
@@ -88,7 +88,11 @@ Available variables in `.env`:
 - `LEARNMATE_DB_PATH` (`data/learnmate.db` by default)
 - `LEARNMATE_LOG_LEVEL` (`INFO` by default; `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`)
 - `LEARNMATE_LOG_DIR` (`logs` by default)
-- `LEARNMATE_OLLAMA_BASE_URL` (`http://localhost:11434` by default; used in Phase 3+)
+- `LEARNMATE_OLLAMA_BASE_URL` (`http://localhost:11434` by default)
+- `LEARNMATE_OLLAMA_MODEL` (`qwen2.5:1.5b` by default)
+- `LEARNMATE_OLLAMA_NUM_CTX` (`2048` by default)
+- `LEARNMATE_OLLAMA_NUM_PREDICT` (`512` by default)
+- `LEARNMATE_OLLAMA_TEMPERATURE` (`0.3` by default)
 
 Never commit `.env` or place secrets/API keys in tracked files.
 

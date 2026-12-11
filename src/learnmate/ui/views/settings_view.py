@@ -168,7 +168,7 @@ class SettingsView(ctk.CTkScrollableFrame):
 
         ctk.CTkLabel(
             roadmap_card,
-            text="Upcoming Phases",
+            text="Platform Capabilities (Phases 1–5 Complete)",
             font=theme.font_heading(),
             text_color=theme.TEXT_PRIMARY,
             anchor="w",
@@ -177,8 +177,9 @@ class SettingsView(ctk.CTkScrollableFrame):
         ctk.CTkLabel(
             roadmap_card,
             text=(
-                "Phase 3 adds the local AI Tutor powered by Ollama (qwen2.5:1.5b / gemma3:1b) with FLM topic context.\n"
-                "Smart Notes, YouTube Discovery/Summarizer, and Quizzes will be added in Phases 4–5."
+                "HK LearnMate includes the 16-module FLM Curriculum Engine, Practical Exercises, "
+                "Local AI Tutor (Ollama), Smart Notes with Markdown Export, Video Discovery & Summaries, "
+                "Quizzes, and Learning Analytics."
             ),
             font=theme.font_body(),
             text_color=theme.TEXT_SECONDARY,

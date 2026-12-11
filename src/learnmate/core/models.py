@@ -334,3 +334,88 @@ class NoteRecord:
     module_order: int | None = None
     module_title: str = ""
     topic_title: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class YouTubeSearchResult:
+    """Discovered YouTube tutorial candidate."""
+
+    youtube_id: str
+    url: str
+    title: str
+    channel: str = ""
+    duration_text: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class VideoResourceRecord:
+    """Persisted YouTube video resource with transcript and AI summary."""
+
+    id: int
+    topic_id: int | None
+    youtube_id: str
+    url: str
+    title: str
+    channel: str
+    duration_seconds: int | None
+    folder_tag: str
+    is_watched: bool
+    transcript_status: TranscriptStatus
+    transcript_text: str
+    ai_summary_markdown: str
+    created_at: str
+    topic_title: str = ""
+    module_order: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class QuizRecord:
+    """Persisted assessment quiz linked to an FLM topic."""
+
+    id: int
+    topic_id: int
+    title: str
+    difficulty: QuizDifficulty
+    created_at: str
+    topic_title: str = ""
+    module_order: int | None = None
+    question_count: int = 0
+    attempt_count: int = 0
+    best_score: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class QuizQuestionRecord:
+    """Single assessment question belonging to a quiz."""
+
+    id: int
+    quiz_id: int
+    question_type: QuestionType
+    prompt: str
+    options: tuple[str, ...]
+    correct_answer: str
+    explanation: str
+
+
+@dataclass(frozen=True, slots=True)
+class QuizAttemptRecord:
+    """Recorded learner quiz submission and graded feedback."""
+
+    id: int
+    quiz_id: int
+    score_percent: float
+    answers: dict[str, str]
+    feedback: dict[str, dict[str, str | bool]]
+    completed_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class LearningAnalyticsSummary:
+    """Aggregated analytics across quizzes, notes, videos, and recommendations."""
+
+    total_quizzes_taken: int
+    average_quiz_score: float
+    total_notes: int
+    total_videos: int
+    watched_videos: int
+    recommended_topic: TopicOverview | None

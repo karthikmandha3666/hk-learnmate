@@ -15,7 +15,9 @@ from learnmate.db.migrator import MigrationRunner
 from learnmate.services.curriculum_service import CurriculumService
 from learnmate.services.notes_service import NotesService
 from learnmate.services.progress_service import ProgressService
+from learnmate.services.quiz_service import QuizService
 from learnmate.services.tutor_service import TutorService
+from learnmate.services.video_service import VideoService
 from learnmate.ui import theme
 from learnmate.ui.components.widgets import StateBanner
 from learnmate.ui.windowing import compute_window_geometry, get_logical_work_area
@@ -26,8 +28,10 @@ from learnmate.ui.views.lesson_view import LessonView
 from learnmate.ui.views.my_learning_view import MyLearningView
 from learnmate.ui.views.notes_view import SmartNotesView
 from learnmate.ui.views.progress_view import MyProgressView
+from learnmate.ui.views.quizzes_view import QuizzesView
 from learnmate.ui.views.settings_view import SettingsView
 from learnmate.ui.views.tutor_view import AITutorView
+from learnmate.ui.views.video_view import VideoLearningView
 
 logger = logging.getLogger("learnmate.ui")
 
@@ -37,6 +41,8 @@ RouteName = Literal[
     "course_explorer",
     "ai_tutor",
     "notes",
+    "videos",
+    "quizzes",
     "exercises",
     "progress",
     "settings",
@@ -49,6 +55,8 @@ NAV_ITEMS: tuple[tuple[RouteName, str], ...] = (
     ("course_explorer", "Course Explorer"),
     ("ai_tutor", "AI Tutor"),
     ("notes", "Smart Notes"),
+    ("videos", "Video Learning"),
+    ("quizzes", "Quizzes"),
     ("exercises", "Practical Exercises"),
     ("progress", "My Progress"),
     ("settings", "Settings"),
@@ -67,6 +75,8 @@ class LearnMateApp(ctk.CTk):
         progress_service: ProgressService,
         tutor_service: TutorService | None = None,
         notes_service: NotesService | None = None,
+        video_service: VideoService | None = None,
+        quiz_service: QuizService | None = None,
     ) -> None:
         super().__init__()
         self._config = config
@@ -75,6 +85,8 @@ class LearnMateApp(ctk.CTk):
         self._progress_service = progress_service
         self._tutor_service = tutor_service or TutorService(db_manager, config)
         self._notes_service = notes_service or NotesService(db_manager, config)
+        self._video_service = video_service or VideoService(db_manager, config)
+        self._quiz_service = quiz_service or QuizService(db_manager, config)
 
         self._current_route: RouteName = "dashboard"
         self._selected_module_id: int | None = None
@@ -119,7 +131,7 @@ class LearnMateApp(ctk.CTk):
         sidebar.grid(row=0, column=0, sticky="nsew")
         sidebar.grid_propagate(False)
         sidebar.grid_columnconfigure(0, weight=1)
-        sidebar.grid_rowconfigure(10, weight=1)
+        sidebar.grid_rowconfigure(12, weight=1)
 
         brand_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
         brand_frame.grid(row=0, column=0, sticky="ew", padx=16, pady=(20, 18))
@@ -160,12 +172,12 @@ class LearnMateApp(ctk.CTk):
 
         self._sidebar_footer = ctk.CTkLabel(
             sidebar,
-            text=f"v{self._config.app_version} · Phase 4",
+            text=f"v{self._config.app_version} · Phase 5",
             font=theme.font_small(),
             text_color=theme.TEXT_MUTED,
             anchor="w",
         )
-        self._sidebar_footer.grid(row=11, column=0, sticky="sw", padx=16, pady=14)
+        self._sidebar_footer.grid(row=13, column=0, sticky="sw", padx=16, pady=14)
 
     def _build_workspace(self) -> None:
         self._workspace = ctk.CTkFrame(self, fg_color="transparent")
@@ -204,6 +216,16 @@ class LearnMateApp(ctk.CTk):
             "notes": SmartNotesView(
                 self._view_container,
                 notes_service=self._notes_service,
+                on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
+            ),
+            "videos": VideoLearningView(
+                self._view_container,
+                video_service=self._video_service,
+                on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
+            ),
+            "quizzes": QuizzesView(
+                self._view_container,
+                quiz_service=self._quiz_service,
                 on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
             ),
             "exercises": PracticalExercisesView(
@@ -280,12 +302,17 @@ class LearnMateApp(ctk.CTk):
                 self._views["ai_tutor"].render()  # type: ignore[attr-defined]
             elif route == "notes":
                 self._views["notes"].render()  # type: ignore[attr-defined]
+            elif route == "videos":
+                self._views["videos"].render()  # type: ignore[attr-defined]
+            elif route == "quizzes":
+                self._views["quizzes"].render()  # type: ignore[attr-defined]
             elif route == "exercises":
                 self._render_exercises()
             elif route == "progress":
                 summary = self._progress_service.get_dashboard_summary()
                 modules = self._curriculum_service.list_modules()
-                self._views["progress"].render(summary, modules)  # type: ignore[attr-defined]
+                analytics = self._quiz_service.get_learning_analytics()
+                self._views["progress"].render(summary, modules, analytics)  # type: ignore[attr-defined]
             elif route == "settings":
                 self._render_settings()
             elif route == "lesson" and self._selected_topic_id is not None:
