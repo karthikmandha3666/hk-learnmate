@@ -97,17 +97,26 @@ Available variables in `.env`:
 Never commit `.env` or place secrets/API keys in tracked files.
 
 ### 7. Initialise the Database
-Run the headless check to create `data/learnmate.db`, apply migrations `001`–`003`, verify the FLM PDF, and seed all 16 modules, 39 topics, and 29 independent exercises:
+Run the headless check to create `data/learnmate.db`, apply migrations `001`–`004`, verify the FLM PDF, and seed all 16 modules, 39 topics, and 29 independent exercises:
 ```powershell
 .\.venv\Scripts\python.exe main.py --check
 ```
 
-### 8. Launch the Application
+### 8. Optional Local AI Setup (Ollama)
+To use the **AI Tutor**, AI note synthesis, video summaries, and AI quiz generation locally:
+1. Install Ollama for Windows (`winget install -e --id Ollama.Ollama`).
+2. Pull the recommended lightweight model (`qwen2.5:1.5b`, or `gemma3:1b` as a smaller fallback):
+   ```powershell
+   ollama pull qwen2.5:1.5b
+   ```
+   *(You can also set `OLLAMA_MODELS=E:\OllamaModels` in Windows Environment Variables if you want models stored outside `C:`.)*
+
+### 9. Launch the Application
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-### 9. Run Automated Tests
+### 10. Run Automated Tests
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v --cov=learnmate --cov-report=term-missing
 ```
@@ -116,7 +125,7 @@ Run the headless check to create `data/learnmate.db`, apply migrations `001`–`
 
 ## Backing Up and Restoring Learning Progress
 
-Your study progress, personal exercise notes, and theme preference are stored locally in `data/learnmate.db` (which is excluded from Git by `.gitignore`).
+Your study progress, personal exercise notes, AI Tutor chat history, Smart Notes, saved video resources, quiz attempts, and preferences are stored locally in `data/learnmate.db` (which is excluded from Git by `.gitignore`).
 
 - **Backup:**
   1. Close **HK LearnMate** completely so SQLite flushes its WAL journal (`learnmate.db-wal`).
