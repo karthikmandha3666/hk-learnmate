@@ -15,3 +15,11 @@ class DatabaseError(LearnMateError):
 
 class MigrationError(DatabaseError):
     """Raised when applying a schema migration fails."""
+
+
+class AIIntegrationError(LearnMateError):
+    """Raised when communicating with a local AI runtime fails."""
+
+
+class OllamaError(AIIntegrationError):
+    """Raised when the local Ollama service is unreachable or returns an error."""

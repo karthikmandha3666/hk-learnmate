@@ -80,15 +80,18 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
 
+        from learnmate.services.tutor_service import TutorService
         from learnmate.ui.app import LearnMateApp
 
         curriculum_service = CurriculumService(db_manager, config.base_dir)
         progress_service = ProgressService(db_manager)
+        tutor_service = TutorService(db_manager, config)
         app = LearnMateApp(
             config=config,
             db_manager=db_manager,
             curriculum_service=curriculum_service,
             progress_service=progress_service,
+            tutor_service=tutor_service,
         )
         app.mainloop()
         return 0

@@ -10,12 +10,20 @@ import pytest
 
 from learnmate.config import load_config
 from learnmate.core.exceptions import LearnMateError
-from learnmate.core.models import ExerciseStatus, TopicStatus
+from learnmate.core.models import (
+    ExerciseStatus,
+    OllamaModelInfo,
+    OllamaStatus,
+    TopicStatus,
+    TutorMetrics,
+    TutorStreamChunk,
+)
 from learnmate.db.connection import DatabaseManager
 from learnmate.db.migrator import initialize_database
 from learnmate.db.seed import seed_curriculum
 from learnmate.services.curriculum_service import CurriculumService
 from learnmate.services.progress_service import ProgressService
+from learnmate.services.tutor_service import TutorService
 from learnmate.ui.app import LearnMateApp
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -24,6 +32,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="module")
 def app_instance(tmp_path_factory: pytest.TempPathFactory):
     """Instantiate LearnMateApp once per module with an isolated temporary DB."""
+    mp = pytest.MonkeyPatch()
     tmp_path = tmp_path_factory.mktemp("ui_suite")
     config = load_config(
         base_dir=PROJECT_ROOT,
@@ -40,6 +49,19 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
 
     curriculum_service = CurriculumService(db_manager, PROJECT_ROOT)
     progress_service = ProgressService(db_manager)
+    tutor_service = TutorService(db_manager, config)
+    mp.setattr(
+        tutor_service,
+        "get_ollama_status",
+        lambda: OllamaStatus(
+            available=True,
+            base_url="http://localhost:11434",
+            version="0.40.21",
+            models=(OllamaModelInfo(name="qwen2.5:1.5b"),),
+            selected_model="qwen2.5:1.5b",
+            selected_model_installed=True,
+        ),
+    )
 
     try:
         app = LearnMateApp(
@@ -47,19 +69,22 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
             db_manager=db_manager,
             curriculum_service=curriculum_service,
             progress_service=progress_service,
+            tutor_service=tutor_service,
         )
     except tk.TclError as exc:
+        mp.undo()
         pytest.skip(f"Tk display unavailable in this environment: {exc}")
 
     app.withdraw()
     app.update_idletasks()
-    yield app, curriculum_service, progress_service
+    yield app, curriculum_service, progress_service, tutor_service
     app.destroy()
+    mp.undo()
 
 
 def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
-    """All 7 views render, resize cleanly, and persist lesson, exercise, and theme state."""
-    app, curriculum, progress = app_instance
+    """All views render, resize cleanly, and persist lesson, exercise, tutor, and theme state."""
+    app, curriculum, progress, tutor = app_instance
 
     # Verify responsive resize from 1280x800 down to 1024x680
     app.geometry("1024x680")
@@ -69,6 +94,7 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
         "dashboard",
         "my_learning",
         "course_explorer",
+        "ai_tutor",
         "exercises",
         "progress",
         "settings",
@@ -107,13 +133,19 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
     app._change_theme("light")
     assert progress.get_theme_preference() == "light"
 
+    # Open AI Tutor bound to first topic
+    app.open_tutor(first_topic.id)
+    app.update_idletasks()
+    assert app.current_route == "ai_tutor"
+    assert tutor.list_sessions(topic_id=first_topic.id)
+
 
 def test_markdown_viewer_renders_without_raw_markers(app_instance) -> None:
     """MarkdownViewer renders headings, lists, bold/italic, inline code, and code blocks cleanly."""
     import tkinter as tk
     from learnmate.ui.components.markdown_viewer import MarkdownViewer
 
-    app, _, _ = app_instance
+    app, _, _, _ = app_instance
     sample_md = (
         "## Overview\n\n"
         "Use **clean** *typed* `python` code.\n\n"
@@ -158,7 +190,7 @@ def test_navigation_error_displays_banner_without_crashing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Service errors during navigation render an error banner cleanly."""
-    app, _, progress = app_instance
+    app, _, progress, _ = app_instance
     monkeypatch.setattr(
         progress,
         "get_dashboard_summary",
@@ -167,3 +199,45 @@ def test_navigation_error_displays_banner_without_crashing(
 
     app.navigate_to("dashboard")
     assert app._banner is not None
+
+
+def test_ai_tutor_streaming_reply_persists_and_renders(
+    app_instance,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sending a prompt in AITutorView streams via worker thread and persists to SQLite."""
+    import time
+
+    app, curriculum, _, tutor = app_instance
+    topic = curriculum.list_topics(curriculum.list_modules()[0].id)[0]
+    app.open_tutor(topic.id)
+    app.update_idletasks()
+
+    def fake_stream(model, messages, **kwargs):
+        yield TutorStreamChunk(text="**Python** variables store values.", done=False)
+        yield TutorStreamChunk(
+            text="",
+            done=True,
+            metrics=TutorMetrics(
+                model_name=model,
+                output_tokens=8,
+                load_seconds=0.1,
+                eval_seconds=0.8,
+                tokens_per_second=10.0,
+            ),
+        )
+
+    monkeypatch.setattr(tutor._client, "stream_chat", fake_stream)
+    tutor_view = app._views["ai_tutor"]
+    tutor_view._send_prompt_text("What is a variable?")  # type: ignore[attr-defined]
+
+    deadline = time.monotonic() + 5.0
+    while tutor_view._is_streaming and time.monotonic() < deadline:  # type: ignore[attr-defined]
+        app.update()
+        time.sleep(0.05)
+
+    assert tutor_view._is_streaming is False  # type: ignore[attr-defined]
+    sessions = tutor.list_sessions(topic_id=topic.id)
+    assert sessions
+    msgs = tutor.list_messages(sessions[0].id)
+    assert any("Python" in m.content for m in msgs)

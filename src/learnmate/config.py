@@ -18,6 +18,10 @@ DEFAULT_DB_PATH = "data/learnmate.db"
 DEFAULT_LOG_DIR = "logs"
 DEFAULT_LOG_LEVEL = "INFO"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
+DEFAULT_OLLAMA_MODEL = "qwen2.5:1.5b"
+DEFAULT_OLLAMA_NUM_CTX = 2048
+DEFAULT_OLLAMA_NUM_PREDICT = 512
+DEFAULT_OLLAMA_TEMPERATURE = 0.3
 DEFAULT_LOG_MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_LOG_BACKUP_COUNT = 5
 
@@ -36,6 +40,10 @@ class AppConfig:
     log_dir: Path
     log_level: str
     ollama_base_url: str
+    ollama_model: str = DEFAULT_OLLAMA_MODEL
+    ollama_num_ctx: int = DEFAULT_OLLAMA_NUM_CTX
+    ollama_num_predict: int = DEFAULT_OLLAMA_NUM_PREDICT
+    ollama_temperature: float = DEFAULT_OLLAMA_TEMPERATURE
     log_max_bytes: int = DEFAULT_LOG_MAX_BYTES
     log_backup_count: int = DEFAULT_LOG_BACKUP_COUNT
 
@@ -44,7 +52,7 @@ class AppConfig:
         """Return the primary rotating log file path."""
         return self.log_dir / "learnmate.log"
 
-    def to_safe_dict(self) -> dict[str, str | int]:
+    def to_safe_dict(self) -> dict[str, str | int | float]:
         """Return non-sensitive configuration metadata suitable for logging."""
         return {
             "app_name": self.app_name,
@@ -55,6 +63,10 @@ class AppConfig:
             "log_dir": str(self.log_dir),
             "log_level": self.log_level,
             "ollama_base_url": self.ollama_base_url,
+            "ollama_model": self.ollama_model,
+            "ollama_num_ctx": self.ollama_num_ctx,
+            "ollama_num_predict": self.ollama_num_predict,
+            "ollama_temperature": self.ollama_temperature,
         }
 
 
@@ -113,6 +125,19 @@ def _parse_positive_int(env: Mapping[str, str], key: str, default: int) -> int:
     return value
 
 
+def _parse_temperature(env: Mapping[str, str], key: str, default: float) -> float:
+    raw = env.get(key)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw.strip())
+    except ValueError as exc:
+        raise ConfigurationError(f"Invalid float for {key}: '{raw}'.") from exc
+    if value < 0.0 or value > 2.0:
+        raise ConfigurationError(f"{key} must be between 0.0 and 2.0.")
+    return value
+
+
 def load_config(
     *,
     base_dir: Path | None = None,
@@ -152,6 +177,26 @@ def load_config(
     log_dir = _resolve_path(raw_log_dir, resolved_base_dir)
     log_level = _validate_log_level(raw_log_level)
     ollama_base_url = _validate_ollama_url(raw_ollama_url)
+    ollama_model = _get_str(
+        env_source,
+        "LEARNMATE_OLLAMA_MODEL",
+        DEFAULT_OLLAMA_MODEL,
+    )
+    ollama_num_ctx = _parse_positive_int(
+        env_source,
+        "LEARNMATE_OLLAMA_NUM_CTX",
+        DEFAULT_OLLAMA_NUM_CTX,
+    )
+    ollama_num_predict = _parse_positive_int(
+        env_source,
+        "LEARNMATE_OLLAMA_NUM_PREDICT",
+        DEFAULT_OLLAMA_NUM_PREDICT,
+    )
+    ollama_temperature = _parse_temperature(
+        env_source,
+        "LEARNMATE_OLLAMA_TEMPERATURE",
+        DEFAULT_OLLAMA_TEMPERATURE,
+    )
     log_max_bytes = _parse_positive_int(
         env_source,
         "LEARNMATE_LOG_MAX_BYTES",
@@ -172,6 +217,10 @@ def load_config(
         log_dir=log_dir,
         log_level=log_level,
         ollama_base_url=ollama_base_url,
+        ollama_model=ollama_model,
+        ollama_num_ctx=ollama_num_ctx,
+        ollama_num_predict=ollama_num_predict,
+        ollama_temperature=ollama_temperature,
         log_max_bytes=log_max_bytes,
         log_backup_count=log_backup_count,
     )

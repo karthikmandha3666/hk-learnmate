@@ -131,9 +131,11 @@ class MarkdownViewer(ctk.CTkFrame):
         markdown_text: str,
         *,
         surface_pair: tuple[str, str] = theme.BG_SURFACE_ALT,
+        wrap_width: int = 640,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self._surface_pair = surface_pair
+        self._wrap_width = wrap_width
         self._rich_widgets: list[_AutoSizedRichText] = []
         self.grid_columnconfigure(0, weight=1)
         self.set_markdown(markdown_text)
@@ -177,7 +179,7 @@ class MarkdownViewer(ctk.CTkFrame):
                     text_color=theme.TEXT_PRIMARY,
                     anchor="w",
                     justify="left",
-                    wraplength=640,
+                    wraplength=self._wrap_width,
                 )
                 lbl.grid(
                     row=row_idx,
@@ -214,6 +216,7 @@ class MarkdownViewer(ctk.CTkFrame):
                     text_color=theme.TEXT_PRIMARY,
                     anchor="w",
                     justify="left",
+                    wraplength=max(240, self._wrap_width - 40),
                 ).grid(
                     row=inner_row,
                     column=0,

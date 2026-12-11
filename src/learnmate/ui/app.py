@@ -14,6 +14,7 @@ from learnmate.db.curriculum_extractor import find_syllabus_pdf
 from learnmate.db.migrator import MigrationRunner
 from learnmate.services.curriculum_service import CurriculumService
 from learnmate.services.progress_service import ProgressService
+from learnmate.services.tutor_service import TutorService
 from learnmate.ui import theme
 from learnmate.ui.components.widgets import StateBanner
 from learnmate.ui.windowing import compute_window_geometry, get_logical_work_area
@@ -24,6 +25,7 @@ from learnmate.ui.views.lesson_view import LessonView
 from learnmate.ui.views.my_learning_view import MyLearningView
 from learnmate.ui.views.progress_view import MyProgressView
 from learnmate.ui.views.settings_view import SettingsView
+from learnmate.ui.views.tutor_view import AITutorView
 
 logger = logging.getLogger("learnmate.ui")
 
@@ -31,6 +33,7 @@ RouteName = Literal[
     "dashboard",
     "my_learning",
     "course_explorer",
+    "ai_tutor",
     "exercises",
     "progress",
     "settings",
@@ -41,6 +44,7 @@ NAV_ITEMS: tuple[tuple[RouteName, str], ...] = (
     ("dashboard", "Dashboard"),
     ("my_learning", "My Learning"),
     ("course_explorer", "Course Explorer"),
+    ("ai_tutor", "AI Tutor"),
     ("exercises", "Practical Exercises"),
     ("progress", "My Progress"),
     ("settings", "Settings"),
@@ -57,12 +61,14 @@ class LearnMateApp(ctk.CTk):
         db_manager: DatabaseManager,
         curriculum_service: CurriculumService,
         progress_service: ProgressService,
+        tutor_service: TutorService | None = None,
     ) -> None:
         super().__init__()
         self._config = config
         self._db_manager = db_manager
         self._curriculum_service = curriculum_service
         self._progress_service = progress_service
+        self._tutor_service = tutor_service or TutorService(db_manager, config)
 
         self._current_route: RouteName = "dashboard"
         self._selected_module_id: int | None = None
@@ -107,7 +113,7 @@ class LearnMateApp(ctk.CTk):
         sidebar.grid(row=0, column=0, sticky="nsew")
         sidebar.grid_propagate(False)
         sidebar.grid_columnconfigure(0, weight=1)
-        sidebar.grid_rowconfigure(8, weight=1)
+        sidebar.grid_rowconfigure(9, weight=1)
 
         brand_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
         brand_frame.grid(row=0, column=0, sticky="ew", padx=16, pady=(20, 18))
@@ -148,12 +154,12 @@ class LearnMateApp(ctk.CTk):
 
         self._sidebar_footer = ctk.CTkLabel(
             sidebar,
-            text=f"v{self._config.app_version} · Phase 2",
+            text=f"v{self._config.app_version} · Phase 3",
             font=theme.font_small(),
             text_color=theme.TEXT_MUTED,
             anchor="w",
         )
-        self._sidebar_footer.grid(row=9, column=0, sticky="sw", padx=16, pady=14)
+        self._sidebar_footer.grid(row=10, column=0, sticky="sw", padx=16, pady=14)
 
     def _build_workspace(self) -> None:
         self._workspace = ctk.CTkFrame(self, fg_color="transparent")
@@ -183,6 +189,11 @@ class LearnMateApp(ctk.CTk):
                 on_select_module=self._select_module,
                 on_open_topic=self.open_lesson,
             ),
+            "ai_tutor": AITutorView(
+                self._view_container,
+                tutor_service=self._tutor_service,
+                on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
+            ),
             "exercises": PracticalExercisesView(
                 self._view_container,
                 on_start_exercise=self._start_exercise,
@@ -199,6 +210,7 @@ class LearnMateApp(ctk.CTk):
                 self._view_container,
                 config=self._config,
                 on_change_theme=self._change_theme,
+                on_change_model=self._change_ollama_model,
             ),
             "lesson": LessonView(
                 self._view_container,
@@ -207,6 +219,7 @@ class LearnMateApp(ctk.CTk):
                 on_mark_in_progress=self._mark_topic_in_progress,
                 on_mark_completed=self._mark_topic_completed,
                 on_reopen_topic=self._reopen_topic,
+                on_ask_tutor=self.open_tutor,
             ),
         }
 
@@ -250,6 +263,8 @@ class LearnMateApp(ctk.CTk):
                 self._views["my_learning"].render(summary)  # type: ignore[attr-defined]
             elif route == "course_explorer":
                 self._render_course_explorer()
+            elif route == "ai_tutor":
+                self._views["ai_tutor"].render()  # type: ignore[attr-defined]
             elif route == "exercises":
                 self._render_exercises()
             elif route == "progress":
@@ -276,6 +291,22 @@ class LearnMateApp(ctk.CTk):
         """Open a topic in the structured Lesson View."""
         self._selected_topic_id = topic_id
         self.navigate_to("lesson")
+
+    def open_tutor(self, topic_id: int | None = None) -> None:
+        """Open the AI Tutor view optionally pre-bound to the active FLM topic."""
+        self.clear_banner()
+        self._current_route = "ai_tutor"
+        self._update_nav_highlight("ai_tutor")
+        for view_route, view in self._views.items():
+            if view_route != "ai_tutor":
+                view.grid_forget()
+        try:
+            self._views["ai_tutor"].render(topic_id=topic_id)  # type: ignore[attr-defined]
+            self._views["ai_tutor"].grid(row=0, column=0, sticky="nsew")
+        except Exception as exc:
+            logger.exception("Failed to open AI Tutor view")
+            self._views["ai_tutor"].grid(row=0, column=0, sticky="nsew")
+            self.show_banner(f"Could not open AI Tutor: {exc}", kind="error")
 
     def _update_nav_highlight(self, active_route: RouteName) -> None:
         for route, btn in self._nav_buttons.items():
@@ -404,11 +435,24 @@ class LearnMateApp(ctk.CTk):
             for record in MigrationRunner(self._db_manager).get_applied_versions()
         ]
         pdf_verified = find_syllabus_pdf(self._config.base_dir) is not None
+        ollama_status = self._tutor_service.get_ollama_status()
+        selected_model = self._tutor_service.get_selected_model()
         self._views["settings"].render(  # type: ignore[attr-defined]
             current_theme,
             applied_migrations=applied,
             pdf_verified=pdf_verified,
+            ollama_status=ollama_status,
+            selected_model=selected_model,
         )
+
+    def _change_ollama_model(self, model_name: str) -> None:
+        try:
+            saved = self._tutor_service.set_selected_model(model_name)
+            self._render_settings()
+            self.show_banner(f"Default AI Tutor model set to {saved}.", kind="info")
+        except Exception as exc:
+            logger.exception("Failed to update Ollama model preference")
+            self.show_banner(f"Could not update model: {exc}", kind="error")
 
     def _change_theme(self, theme_name: str) -> None:
         try:

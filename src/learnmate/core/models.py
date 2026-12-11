@@ -72,6 +72,24 @@ class QuestionType(str, Enum):
     SHORT_ANSWER = "short_answer"
 
 
+class TutorMode(str, Enum):
+    """Supported AI Tutor explanation modes."""
+
+    BEGINNER = "beginner"
+    TECHNICAL = "technical"
+    ANALOGY = "analogy"
+    PYTHON_EXAMPLE = "python_example"
+    STANDARD = "standard"
+
+
+class ChatRole(str, Enum):
+    """Message author roles in a tutor chat session."""
+
+    SYSTEM = "system"
+    USER = "user"
+    ASSISTANT = "assistant"
+
+
 @dataclass(frozen=True, slots=True)
 class ModuleRecord:
     """Persisted course module representation."""
@@ -227,3 +245,73 @@ class MigrationRecord:
 
     version: str
     applied_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class ChatSessionRecord:
+    """Persisted AI Tutor conversation session."""
+
+    id: int
+    topic_id: int | None
+    title: str
+    mode: TutorMode
+    created_at: str
+    topic_title: str = ""
+    module_order: int | None = None
+    module_title: str = ""
+    message_count: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ChatMessageRecord:
+    """Single message within a persisted AI Tutor session."""
+
+    id: int
+    session_id: int
+    role: ChatRole
+    content: str
+    model_name: str
+    created_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class OllamaModelInfo:
+    """Metadata for an installed local Ollama model."""
+
+    name: str
+    size_bytes: int = 0
+    modified_at: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class OllamaStatus:
+    """Live health and model availability snapshot for Ollama."""
+
+    available: bool
+    base_url: str
+    version: str = ""
+    models: tuple[OllamaModelInfo, ...] = ()
+    selected_model: str = ""
+    selected_model_installed: bool = False
+    error: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class TutorMetrics:
+    """Generation telemetry returned when an AI Tutor reply finishes."""
+
+    model_name: str
+    output_tokens: int
+    load_seconds: float
+    eval_seconds: float
+    tokens_per_second: float
+
+
+@dataclass(frozen=True, slots=True)
+class TutorStreamChunk:
+    """Incremental or final chunk emitted during streamed AI Tutor generation."""
+
+    text: str
+    done: bool = False
+    cancelled: bool = False
+    metrics: TutorMetrics | None = None

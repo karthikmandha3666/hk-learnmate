@@ -7,6 +7,7 @@ from collections.abc import Callable
 import customtkinter as ctk
 
 from learnmate.config import AppConfig
+from learnmate.core.models import OllamaStatus
 from learnmate.ui import theme
 from learnmate.ui.components.widgets import SectionHeader
 
@@ -20,10 +21,12 @@ class SettingsView(ctk.CTkScrollableFrame):
         *,
         config: AppConfig,
         on_change_theme: Callable[[str], None],
+        on_change_model: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self._config = config
         self._on_change_theme = on_change_theme
+        self._on_change_model = on_change_model
         self.grid_columnconfigure(0, weight=1)
 
     def render(
@@ -32,6 +35,8 @@ class SettingsView(ctk.CTkScrollableFrame):
         *,
         applied_migrations: list[str],
         pdf_verified: bool,
+        ollama_status: OllamaStatus | None = None,
+        selected_model: str = "",
     ) -> None:
         """Render appearance toggle and verified runtime diagnostics."""
         for w in self.winfo_children():
@@ -97,13 +102,21 @@ class SettingsView(ctk.CTkScrollableFrame):
             anchor="w",
         ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
 
+        ollama_summary = "Not checked"
+        if ollama_status is not None:
+            if ollama_status.available:
+                installed_names = ", ".join(m.name for m in ollama_status.models) or "none"
+                ollama_summary = f"Online (v{ollama_status.version}) · Models: {installed_names}"
+            else:
+                ollama_summary = f"Offline ({self._config.ollama_base_url})"
+
         lines = [
             f"Application: {self._config.app_name} v{self._config.app_version} ({self._config.environment})",
             f"Database Path: {self._config.db_path}",
             f"Log File: {self._config.log_file_path}",
             f"Applied Migrations: {', '.join(applied_migrations) if applied_migrations else 'None'}",
             f"FLM Syllabus PDF Verified: {'Yes' if pdf_verified else 'Loaded from local JSON'}",
-            f"Configured Ollama Endpoint (for Phase 3): {self._config.ollama_base_url}",
+            f"Ollama Endpoint: {self._config.ollama_base_url} · Status: {ollama_summary}",
         ]
         ctk.CTkLabel(
             info_card,
@@ -113,7 +126,34 @@ class SettingsView(ctk.CTkScrollableFrame):
             anchor="w",
             justify="left",
             wraplength=680,
-        ).grid(row=1, column=0, sticky="w", padx=16, pady=(0, 16))
+        ).grid(row=1, column=0, sticky="w", padx=16, pady=(0, 12))
+
+        if self._on_change_model is not None:
+            model_row = ctk.CTkFrame(info_card, fg_color="transparent")
+            model_row.grid(row=2, column=0, sticky="w", padx=16, pady=(0, 16))
+            ctk.CTkLabel(
+                model_row,
+                text="Default AI Tutor Model:",
+                font=theme.font_body(),
+                text_color=theme.TEXT_PRIMARY,
+            ).pack(side="left", padx=(0, 10))
+            active_model = selected_model or self._config.ollama_model
+            choices = [active_model]
+            for preset in ("qwen2.5:1.5b", "gemma3:1b"):
+                if preset not in choices:
+                    choices.append(preset)
+            if ollama_status is not None:
+                for m in ollama_status.models:
+                    if m.name not in choices:
+                        choices.append(m.name)
+            model_menu = ctk.CTkOptionMenu(
+                model_row,
+                values=choices,
+                width=180,
+                command=self._on_change_model,
+            )
+            model_menu.set(active_model)
+            model_menu.pack(side="left")
 
         # Roadmap Note
         roadmap_card = ctk.CTkFrame(
@@ -137,8 +177,8 @@ class SettingsView(ctk.CTkScrollableFrame):
         ctk.CTkLabel(
             roadmap_card,
             text=(
-                "Phase 2 focuses on the official 16-module FLM Curriculum Engine, Progress Tracking, and Practical Exercises.\n"
-                "Interactive AI Tutor (Ollama), Smart Notes, YouTube Discovery/Summarizer, and Quizzes will be added in Phases 3–5."
+                "Phase 3 adds the local AI Tutor powered by Ollama (qwen2.5:1.5b / gemma3:1b) with FLM topic context.\n"
+                "Smart Notes, YouTube Discovery/Summarizer, and Quizzes will be added in Phases 4–5."
             ),
             font=theme.font_body(),
             text_color=theme.TEXT_SECONDARY,

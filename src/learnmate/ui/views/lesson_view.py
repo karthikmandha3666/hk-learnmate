@@ -24,6 +24,7 @@ class LessonView(ctk.CTkFrame):
         on_mark_in_progress: Callable[[int], None],
         on_mark_completed: Callable[[int], None],
         on_reopen_topic: Callable[[int], None],
+        on_ask_tutor: Callable[[int], None] | None = None,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self._on_back = on_back
@@ -31,6 +32,7 @@ class LessonView(ctk.CTkFrame):
         self._on_mark_in_progress = on_mark_in_progress
         self._on_mark_completed = on_mark_completed
         self._on_reopen_topic = on_reopen_topic
+        self._on_ask_tutor = on_ask_tutor
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
@@ -97,6 +99,15 @@ class LessonView(ctk.CTkFrame):
             format_status_label(lesson.status.value),
             variant=lesson.status.value,
         ).grid(row=0, column=2, sticky="e")
+
+        if self._on_ask_tutor is not None:
+            ctk.CTkButton(
+                self._header_bar,
+                text="Ask AI Tutor",
+                width=110,
+                height=30,
+                command=lambda tid=lesson.id: self._on_ask_tutor(tid),  # type: ignore[misc]
+            ).grid(row=0, column=3, sticky="e", padx=(8, 0))
 
         # Main Scrollable Content
         row_idx = 0
