@@ -13,6 +13,7 @@ from learnmate.db.connection import DatabaseManager
 from learnmate.db.curriculum_extractor import find_syllabus_pdf
 from learnmate.db.migrator import MigrationRunner
 from learnmate.services.curriculum_service import CurriculumService
+from learnmate.services.notes_service import NotesService
 from learnmate.services.progress_service import ProgressService
 from learnmate.services.tutor_service import TutorService
 from learnmate.ui import theme
@@ -23,6 +24,7 @@ from learnmate.ui.views.dashboard_view import DashboardView
 from learnmate.ui.views.exercises_view import PracticalExercisesView
 from learnmate.ui.views.lesson_view import LessonView
 from learnmate.ui.views.my_learning_view import MyLearningView
+from learnmate.ui.views.notes_view import SmartNotesView
 from learnmate.ui.views.progress_view import MyProgressView
 from learnmate.ui.views.settings_view import SettingsView
 from learnmate.ui.views.tutor_view import AITutorView
@@ -34,6 +36,7 @@ RouteName = Literal[
     "my_learning",
     "course_explorer",
     "ai_tutor",
+    "notes",
     "exercises",
     "progress",
     "settings",
@@ -45,6 +48,7 @@ NAV_ITEMS: tuple[tuple[RouteName, str], ...] = (
     ("my_learning", "My Learning"),
     ("course_explorer", "Course Explorer"),
     ("ai_tutor", "AI Tutor"),
+    ("notes", "Smart Notes"),
     ("exercises", "Practical Exercises"),
     ("progress", "My Progress"),
     ("settings", "Settings"),
@@ -62,6 +66,7 @@ class LearnMateApp(ctk.CTk):
         curriculum_service: CurriculumService,
         progress_service: ProgressService,
         tutor_service: TutorService | None = None,
+        notes_service: NotesService | None = None,
     ) -> None:
         super().__init__()
         self._config = config
@@ -69,6 +74,7 @@ class LearnMateApp(ctk.CTk):
         self._curriculum_service = curriculum_service
         self._progress_service = progress_service
         self._tutor_service = tutor_service or TutorService(db_manager, config)
+        self._notes_service = notes_service or NotesService(db_manager, config)
 
         self._current_route: RouteName = "dashboard"
         self._selected_module_id: int | None = None
@@ -113,7 +119,7 @@ class LearnMateApp(ctk.CTk):
         sidebar.grid(row=0, column=0, sticky="nsew")
         sidebar.grid_propagate(False)
         sidebar.grid_columnconfigure(0, weight=1)
-        sidebar.grid_rowconfigure(9, weight=1)
+        sidebar.grid_rowconfigure(10, weight=1)
 
         brand_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
         brand_frame.grid(row=0, column=0, sticky="ew", padx=16, pady=(20, 18))
@@ -154,12 +160,12 @@ class LearnMateApp(ctk.CTk):
 
         self._sidebar_footer = ctk.CTkLabel(
             sidebar,
-            text=f"v{self._config.app_version} · Phase 3",
+            text=f"v{self._config.app_version} · Phase 4",
             font=theme.font_small(),
             text_color=theme.TEXT_MUTED,
             anchor="w",
         )
-        self._sidebar_footer.grid(row=10, column=0, sticky="sw", padx=16, pady=14)
+        self._sidebar_footer.grid(row=11, column=0, sticky="sw", padx=16, pady=14)
 
     def _build_workspace(self) -> None:
         self._workspace = ctk.CTkFrame(self, fg_color="transparent")
@@ -193,6 +199,12 @@ class LearnMateApp(ctk.CTk):
                 self._view_container,
                 tutor_service=self._tutor_service,
                 on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
+                on_save_to_notes=self._save_tutor_message_to_notes,
+            ),
+            "notes": SmartNotesView(
+                self._view_container,
+                notes_service=self._notes_service,
+                on_banner=lambda msg, kind: self.show_banner(msg, kind=kind),
             ),
             "exercises": PracticalExercisesView(
                 self._view_container,
@@ -220,6 +232,7 @@ class LearnMateApp(ctk.CTk):
                 on_mark_completed=self._mark_topic_completed,
                 on_reopen_topic=self._reopen_topic,
                 on_ask_tutor=self.open_tutor,
+                on_save_to_notes=self._save_lesson_to_notes,
             ),
         }
 
@@ -265,6 +278,8 @@ class LearnMateApp(ctk.CTk):
                 self._render_course_explorer()
             elif route == "ai_tutor":
                 self._views["ai_tutor"].render()  # type: ignore[attr-defined]
+            elif route == "notes":
+                self._views["notes"].render()  # type: ignore[attr-defined]
             elif route == "exercises":
                 self._render_exercises()
             elif route == "progress":
@@ -291,6 +306,33 @@ class LearnMateApp(ctk.CTk):
         """Open a topic in the structured Lesson View."""
         self._selected_topic_id = topic_id
         self.navigate_to("lesson")
+
+    def _save_lesson_to_notes(self, topic_id: int) -> None:
+        try:
+            note = self._notes_service.generate_note_from_lesson(topic_id, use_ai=False)
+            self.show_banner(f"Saved lesson note: {note.title}", kind="info")
+        except Exception as exc:
+            logger.exception("Failed to create note from lesson %s", topic_id)
+            self.show_banner(f"Could not save lesson note: {exc}", kind="error")
+
+    def _save_tutor_message_to_notes(
+        self,
+        topic_id: int | None,
+        message_id: int | None,
+        title: str,
+        content: str,
+    ) -> None:
+        try:
+            note = self._notes_service.create_note_from_tutor_message(
+                topic_id=topic_id,
+                message_id=message_id,
+                title=title,
+                content_markdown=content,
+            )
+            self.show_banner(f"Saved AI Tutor reply to Smart Notes: {note.title}", kind="info")
+        except Exception as exc:
+            logger.exception("Failed to save AI Tutor note")
+            self.show_banner(f"Could not save AI Tutor note: {exc}", kind="error")
 
     def open_tutor(self, topic_id: int | None = None) -> None:
         """Open the AI Tutor view optionally pre-bound to the active FLM topic."""

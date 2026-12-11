@@ -34,6 +34,7 @@ def test_bootstrap_initializes_config_logging_and_database(
         "001_initial",
         "002_phase2_curriculum_and_exercises",
         "003_independent_exercises",
+        "004_notes_module_link",
     ]
     assert config.log_file_path.is_file()
     assert Path(config.db_path).is_file()

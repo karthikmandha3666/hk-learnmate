@@ -315,3 +315,22 @@ class TutorStreamChunk:
     done: bool = False
     cancelled: bool = False
     metrics: TutorMetrics | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NoteRecord:
+    """Persisted Smart Note linked optionally to an FLM module and topic."""
+
+    id: int
+    module_id: int | None
+    topic_id: int | None
+    source_type: NoteSourceType
+    source_id: int | None
+    title: str
+    content_markdown: str
+    tags: str
+    created_at: str
+    updated_at: str
+    module_order: int | None = None
+    module_title: str = ""
+    topic_title: str = ""

@@ -25,6 +25,7 @@ class LessonView(ctk.CTkFrame):
         on_mark_completed: Callable[[int], None],
         on_reopen_topic: Callable[[int], None],
         on_ask_tutor: Callable[[int], None] | None = None,
+        on_save_to_notes: Callable[[int], None] | None = None,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self._on_back = on_back
@@ -33,6 +34,7 @@ class LessonView(ctk.CTkFrame):
         self._on_mark_completed = on_mark_completed
         self._on_reopen_topic = on_reopen_topic
         self._on_ask_tutor = on_ask_tutor
+        self._on_save_to_notes = on_save_to_notes
 
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
@@ -104,10 +106,23 @@ class LessonView(ctk.CTkFrame):
             ctk.CTkButton(
                 self._header_bar,
                 text="Ask AI Tutor",
-                width=110,
+                width=102,
                 height=30,
                 command=lambda tid=lesson.id: self._on_ask_tutor(tid),  # type: ignore[misc]
             ).grid(row=0, column=3, sticky="e", padx=(8, 0))
+
+        if self._on_save_to_notes is not None:
+            ctk.CTkButton(
+                self._header_bar,
+                text="Save Note",
+                width=92,
+                height=30,
+                fg_color="transparent",
+                border_width=1,
+                border_color=theme.BORDER_SUBTLE,
+                text_color=theme.TEXT_PRIMARY,
+                command=lambda tid=lesson.id: self._on_save_to_notes(tid),  # type: ignore[misc]
+            ).grid(row=0, column=4, sticky="e", padx=(6, 0))
 
         # Main Scrollable Content
         row_idx = 0

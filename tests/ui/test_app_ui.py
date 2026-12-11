@@ -22,6 +22,7 @@ from learnmate.db.connection import DatabaseManager
 from learnmate.db.migrator import initialize_database
 from learnmate.db.seed import seed_curriculum
 from learnmate.services.curriculum_service import CurriculumService
+from learnmate.services.notes_service import NotesService
 from learnmate.services.progress_service import ProgressService
 from learnmate.services.tutor_service import TutorService
 from learnmate.ui.app import LearnMateApp
@@ -50,6 +51,7 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
     curriculum_service = CurriculumService(db_manager, PROJECT_ROOT)
     progress_service = ProgressService(db_manager)
     tutor_service = TutorService(db_manager, config)
+    notes_service = NotesService(db_manager, config)
     mp.setattr(
         tutor_service,
         "get_ollama_status",
@@ -70,6 +72,7 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
             curriculum_service=curriculum_service,
             progress_service=progress_service,
             tutor_service=tutor_service,
+            notes_service=notes_service,
         )
     except tk.TclError as exc:
         mp.undo()
@@ -77,14 +80,14 @@ def app_instance(tmp_path_factory: pytest.TempPathFactory):
 
     app.withdraw()
     app.update_idletasks()
-    yield app, curriculum_service, progress_service, tutor_service
+    yield app, curriculum_service, progress_service, tutor_service, notes_service
     app.destroy()
     mp.undo()
 
 
 def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
-    """All views render, resize cleanly, and persist lesson, exercise, tutor, and theme state."""
-    app, curriculum, progress, tutor = app_instance
+    """All views render, resize cleanly, and persist lesson, exercise, tutor, notes, and theme state."""
+    app, curriculum, progress, tutor, notes = app_instance
 
     # Verify responsive resize from 1280x800 down to 1024x680
     app.geometry("1024x680")
@@ -95,6 +98,7 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
         "my_learning",
         "course_explorer",
         "ai_tutor",
+        "notes",
         "exercises",
         "progress",
         "settings",
@@ -139,13 +143,25 @@ def test_navigation_resizing_exercises_and_lesson_actions(app_instance) -> None:
     assert app.current_route == "ai_tutor"
     assert tutor.list_sessions(topic_id=first_topic.id)
 
+    # Save lesson note and inspect Smart Notes view + preview + export
+    app._save_lesson_to_notes(first_topic.id)
+    app.navigate_to("notes")
+    app.update_idletasks()
+    assert app.current_route == "notes"
+    saved_notes = notes.list_notes(topic_id=first_topic.id)
+    assert saved_notes
+    notes_view = app._views["notes"]
+    notes_view._handle_view_mode_toggle("Preview")  # type: ignore[attr-defined]
+    app.update_idletasks()
+    notes_view._handle_view_mode_toggle("Edit")  # type: ignore[attr-defined]
+
 
 def test_markdown_viewer_renders_without_raw_markers(app_instance) -> None:
     """MarkdownViewer renders headings, lists, bold/italic, inline code, and code blocks cleanly."""
     import tkinter as tk
     from learnmate.ui.components.markdown_viewer import MarkdownViewer
 
-    app, _, _, _ = app_instance
+    app, _, _, _, _ = app_instance
     sample_md = (
         "## Overview\n\n"
         "Use **clean** *typed* `python` code.\n\n"
@@ -190,7 +206,7 @@ def test_navigation_error_displays_banner_without_crashing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Service errors during navigation render an error banner cleanly."""
-    app, _, progress, _ = app_instance
+    app, _, progress, _, _ = app_instance
     monkeypatch.setattr(
         progress,
         "get_dashboard_summary",
@@ -208,7 +224,7 @@ def test_ai_tutor_streaming_reply_persists_and_renders(
     """Sending a prompt in AITutorView streams via worker thread and persists to SQLite."""
     import time
 
-    app, curriculum, _, tutor = app_instance
+    app, curriculum, _, tutor, _ = app_instance
     topic = curriculum.list_topics(curriculum.list_modules()[0].id)[0]
     app.open_tutor(topic.id)
     app.update_idletasks()

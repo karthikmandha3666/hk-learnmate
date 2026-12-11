@@ -49,6 +49,7 @@ def test_database_initialization_and_idempotent_migrations(
         "001_initial",
         "002_phase2_curriculum_and_exercises",
         "003_independent_exercises",
+        "004_notes_module_link",
     ]
     assert second_run == []
 
@@ -61,6 +62,7 @@ def test_database_initialization_and_idempotent_migrations(
         "001_initial",
         "002_phase2_curriculum_and_exercises",
         "003_independent_exercises",
+        "004_notes_module_link",
     ]
 
 
