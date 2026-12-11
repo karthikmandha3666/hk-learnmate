@@ -155,6 +155,8 @@ class DashboardView(ctk.CTkScrollableFrame):
                 font=theme.font_small(),
                 text_color=theme.TEXT_SECONDARY,
                 anchor="w",
+                wraplength=190,
+                justify="left",
             ).grid(row=0, column=0, sticky="w", padx=12, pady=(8, 0))
 
             ctk.CTkLabel(
@@ -163,7 +165,7 @@ class DashboardView(ctk.CTkScrollableFrame):
                 font=theme.font_subheading(),
                 text_color=theme.TEXT_PRIMARY,
                 anchor="w",
-                wraplength=310,
+                wraplength=190,
                 justify="left",
             ).grid(row=1, column=0, sticky="w", padx=12, pady=(2, 8))
 
@@ -197,6 +199,8 @@ class DashboardView(ctk.CTkScrollableFrame):
             font=theme.font_heading(),
             text_color=theme.TEXT_PRIMARY,
             anchor="w",
+            wraplength=320,
+            justify="left",
         ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
 
         if topic is None:

@@ -230,3 +230,12 @@ class ChatRepository:
                 (session_id,),
             ).fetchall()
         return [_row_to_message(row) for row in rows]
+
+    def delete_message(self, message_id: int) -> bool:
+        """Delete a single chat message by ID."""
+        with self._db_manager.connection() as conn:
+            cur = conn.execute(
+                "DELETE FROM chat_messages WHERE id = ?;",
+                (message_id,),
+            )
+            return cur.rowcount > 0

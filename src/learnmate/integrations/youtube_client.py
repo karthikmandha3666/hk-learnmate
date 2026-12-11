@@ -77,6 +77,16 @@ def _extract_json_blob(page_html: str, marker: str) -> dict[str, Any] | None:
     return None
 
 
+def _is_trusted_caption_url(url: str) -> bool:
+    """Ensure caption URLs use http(s) and belong to YouTube/GoogleVideo hosts."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in {"https", "http"} or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    allowed = ("youtube.com", "googlevideo.com")
+    return any(host == d or host.endswith(f".{d}") for d in allowed)
+
+
 class YouTubeClient:
     """Lightweight YouTube discovery, oEmbed metadata, and caption fetcher."""
 
@@ -88,7 +98,13 @@ class YouTubeClient:
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
                 return resp.read().decode("utf-8", errors="replace")
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                raise LearnMateError(
+                    "YouTube rate-limited this request (HTTP 429). Use 'Search in Browser' instead."
+                ) from exc
+            raise LearnMateError(f"YouTube HTTP {exc.code}: {exc.reason}") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise LearnMateError(f"YouTube request failed: {exc}") from exc
 
     def fetch_metadata(self, youtube_id: str) -> tuple[str, str]:
@@ -194,7 +210,7 @@ class YouTubeClient:
             chosen = tracks[0]
 
         base_url = str(chosen.get("baseUrl") or "").strip()
-        if not base_url:
+        if not base_url or not _is_trusted_caption_url(base_url):
             return TranscriptStatus.UNAVAILABLE, ""
 
         try:

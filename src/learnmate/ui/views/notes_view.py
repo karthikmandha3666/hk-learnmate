@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import queue
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from tkinter import filedialog
@@ -49,6 +51,8 @@ class SmartNotesView(ctk.CTkFrame):
         self._notes: list[NoteRecord] = []
         self._selected_note_id: int | None = None
         self._preview_mode = False
+        self._gen_queue: queue.Queue[tuple[str, object]] = queue.Queue()
+        self._is_generating = False
 
         self._filter_mod_label_to_id: dict[str, int | None] = {"All Modules": None}
         self._editor_mod_label_to_id: dict[str, int | None] = {"General (No Module)": None}
@@ -73,7 +77,8 @@ class SmartNotesView(ctk.CTkFrame):
             top,
             title="Smart Notes",
             subtitle="Capture notes from lessons or AI Tutor chats, organize by module/topic, and export Markdown.",
-        ).grid(row=0, column=0, sticky="w")
+            subtitle_wraplength=340,
+        ).grid(row=0, column=0, sticky="w", padx=(0, 8))
 
         actions = ctk.CTkFrame(top, fg_color="transparent")
         actions.grid(row=0, column=1, sticky="e")
@@ -84,12 +89,21 @@ class SmartNotesView(ctk.CTkFrame):
             width=96,
             height=30,
             command=self._handle_new_note,
-        ).pack(side="left", padx=(0, 8))
+        ).pack(side="left", padx=(0, 6))
+
+        self._ai_note_btn = ctk.CTkButton(
+            actions,
+            text="Generate Topic Note (AI)",
+            width=162,
+            height=30,
+            command=self._handle_generate_topic_note,
+        )
+        self._ai_note_btn.pack(side="left", padx=(0, 6))
 
         ctk.CTkButton(
             actions,
             text="Export All (.md)",
-            width=120,
+            width=116,
             height=30,
             fg_color="transparent",
             border_width=1,
@@ -462,6 +476,10 @@ class SmartNotesView(ctk.CTkFrame):
                     tags=tags,
                 )
                 self._selected_note_id = created.id
+                # Reset filters if active filters would hide the newly created note
+                self._filter_module_menu.set("All Modules")
+                self._filter_source_menu.set("All Sources")
+                self._search_entry.delete(0, "end")
                 self._on_banner("Smart Note created.", "info")
             else:
                 self._notes_service.update_note(
@@ -476,6 +494,51 @@ class SmartNotesView(ctk.CTkFrame):
             self._reload_notes_list()
         except LearnMateError as exc:
             self._on_banner(str(exc), "error")
+
+    def _handle_generate_topic_note(self) -> None:
+        if self._is_generating:
+            return
+        topic_id = self._editor_topic_label_to_id.get(self._editor_topic_menu.get())
+        if topic_id is None and self._topics:
+            topic_id = self._topics[0].id
+        if topic_id is None:
+            self._on_banner("Select a topic in the editor dropdown first.", "info")
+            return
+
+        self._is_generating = True
+        self._ai_note_btn.configure(state="disabled")
+
+        def worker() -> None:
+            try:
+                note = self._notes_service.generate_note_from_lesson(topic_id, use_ai=True)
+                self._gen_queue.put(("ok", note.id))
+            except Exception as exc:
+                self._gen_queue.put(("error", str(exc)))
+
+        threading.Thread(target=worker, daemon=True).start()
+        self.after(60, self._poll_generate_note)
+
+    def _poll_generate_note(self) -> None:
+        if not self.winfo_exists():
+            return
+        try:
+            kind, payload = self._gen_queue.get_nowait()
+        except queue.Empty:
+            if self._is_generating:
+                self.after(60, self._poll_generate_note)
+            return
+
+        self._is_generating = False
+        self._ai_note_btn.configure(state="normal")
+        if kind == "ok":
+            self._selected_note_id = int(payload)  # type: ignore[arg-type]
+            self._filter_module_menu.set("All Modules")
+            self._filter_source_menu.set("All Sources")
+            self._search_entry.delete(0, "end")
+            self._reload_notes_list()
+            self._on_banner("Topic note generated and saved to Smart Notes.", "info")
+        else:
+            self._on_banner(f"Note generation failed: {payload}", "error")
 
     def _handle_delete_note(self) -> None:
         if self._selected_note_id is None:

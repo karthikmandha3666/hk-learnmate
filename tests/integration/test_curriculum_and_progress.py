@@ -111,6 +111,7 @@ def test_independent_exercises_and_topic_persistence(tmp_path: Path) -> None:
 
     curriculum1 = CurriculumService(m1, PROJECT_ROOT)
     progress1 = ProgressService(m1)
+    assert progress1.get_theme_preference() == "light"
 
     mod1 = curriculum1.list_modules()[0]
     mod1_topics = curriculum1.list_topics(mod1.id)
@@ -126,7 +127,7 @@ def test_independent_exercises_and_topic_persistence(tmp_path: Path) -> None:
     progress1.save_exercise_notes(m1_ex[0].exercise_id, "Live practical passed.")
     progress1.start_exercise(m1_ex[1].exercise_id)
     progress1.save_exercise_notes(m1_ex[1].exercise_id, "Assignment in progress.")
-    progress1.set_theme_preference("light")
+    progress1.set_theme_preference("dark")
 
     # Fresh connection / service instances simulating app restart
     m2 = DatabaseManager(db_file)
@@ -172,7 +173,7 @@ def test_independent_exercises_and_topic_persistence(tmp_path: Path) -> None:
     mod1_done = curriculum2.get_module(mod1.id)
     assert mod1_done.completion_percent == 100.0
     assert mod1_done.status == TopicStatus.COMPLETED
-    assert progress2.get_theme_preference() == "light"
+    assert progress2.get_theme_preference() == "dark"
 
 
 def test_lesson_prev_next_and_missing_ids_raise(seeded_db: DatabaseManager) -> None:

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import queue
 import threading
+import urllib.parse
+import webbrowser
 from collections.abc import Callable
 
 import customtkinter as ctk
@@ -78,9 +80,21 @@ class VideoLearningView(ctk.CTkFrame):
         self._search_entry.grid(row=0, column=1, padx=(0, 6), pady=7, sticky="ew")
 
         self._search_btn = ctk.CTkButton(
-            disc, text="Discover", width=90, height=28, command=self._handle_discover
+            disc, text="Discover", width=86, height=28, command=self._handle_discover
         )
-        self._search_btn.grid(row=0, column=2, padx=(0, 10), pady=7, sticky="e")
+        self._search_btn.grid(row=0, column=2, padx=(0, 6), pady=7, sticky="e")
+
+        ctk.CTkButton(
+            disc,
+            text="Browser",
+            width=76,
+            height=28,
+            fg_color="transparent",
+            border_width=1,
+            border_color=theme.BORDER_SUBTLE,
+            text_color=theme.TEXT_PRIMARY,
+            command=self._handle_browser_search,
+        ).grid(row=0, column=3, padx=(0, 10), pady=7, sticky="e")
 
         # Row 2: Add URL bar
         add_bar = ctk.CTkFrame(
@@ -302,38 +316,50 @@ class VideoLearningView(ctk.CTkFrame):
 
         ctk.CTkButton(
             btns,
-            text="Mark Unwatched" if selected.is_watched else "Mark Watched",
-            width=112,
+            text="Unwatched" if selected.is_watched else "Watched",
+            width=84,
             height=28,
             command=lambda v=selected: self._toggle_watched(v),
-        ).pack(side="left", padx=(0, 6))
+        ).pack(side="left", padx=(0, 5))
 
         ctk.CTkButton(
             btns,
-            text="Fetch Transcript",
-            width=114,
+            text="Transcript",
+            width=86,
             height=28,
             command=lambda vid=selected.id: self._handle_fetch_transcript(vid),
-        ).pack(side="left", padx=(0, 6))
+        ).pack(side="left", padx=(0, 5))
 
         ctk.CTkButton(
             btns,
-            text="Summarize (AI)",
-            width=112,
+            text="Summarize",
+            width=86,
             height=28,
             command=lambda vid=selected.id: self._handle_summarize(vid),
-        ).pack(side="left", padx=(0, 6))
+        ).pack(side="left", padx=(0, 5))
 
         ctk.CTkButton(
             btns,
-            text="Save to Notes",
-            width=102,
+            text="Save Note",
+            width=84,
             height=28,
             fg_color="transparent",
             border_width=1,
             border_color=theme.BORDER_SUBTLE,
             text_color=theme.TEXT_PRIMARY,
             command=lambda vid=selected.id: self._handle_save_to_notes(vid),
+        ).pack(side="left", padx=(0, 5))
+
+        ctk.CTkButton(
+            btns,
+            text="Open",
+            width=64,
+            height=28,
+            fg_color="transparent",
+            border_width=1,
+            border_color=theme.BORDER_SUBTLE,
+            text_color=theme.TEXT_PRIMARY,
+            command=lambda url=selected.url: self._open_video_in_browser(url),
         ).pack(side="left")
 
         ctk.CTkLabel(
@@ -466,6 +492,8 @@ class VideoLearningView(ctk.CTkFrame):
         self.after(60, self._poll_queue)
 
     def _poll_queue(self) -> None:
+        if not self.winfo_exists():
+            return
         try:
             kind, payload = self._work_queue.get_nowait()
         except queue.Empty:
@@ -487,6 +515,25 @@ class VideoLearningView(ctk.CTkFrame):
         elif kind == "summary":
             self._reload_library()
             self._on_banner("Video summary generated.", "info")
+
+    def _handle_browser_search(self) -> None:
+        query = self._search_entry.get().strip()
+        if not query:
+            label = self._topic_menu.get()
+            query = label if label != "General" else "AI Engineering Python"
+        search_url = (
+            "https://www.youtube.com/results?"
+            + urllib.parse.urlencode({"search_query": query})
+        )
+        webbrowser.open(search_url)
+        self._on_banner("Opened YouTube search in your default browser.", "info")
+
+    def _open_video_in_browser(self, url: str) -> None:
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in {"https", "http"}:
+            self._on_banner("Blocked invalid video URL scheme.", "error")
+            return
+        webbrowser.open(url)
 
     def _handle_discover(self) -> None:
         query = self._search_entry.get().strip()

@@ -1,8 +1,11 @@
-"""Unit tests for YouTube URL parsing, tutorial discovery, and transcript extraction."""
+"""Unit tests for YouTube URL parsing, tutorial discovery, security, and transcripts."""
 
 from __future__ import annotations
 
+import io
 import json
+import urllib.error
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -10,6 +13,7 @@ from learnmate.core.exceptions import LearnMateError
 from learnmate.core.models import TranscriptStatus
 from learnmate.integrations.youtube_client import (
     YouTubeClient,
+    _is_trusted_caption_url,
     canonical_youtube_url,
     extract_youtube_id,
 )
@@ -27,8 +31,20 @@ def test_extract_youtube_id_variants() -> None:
         extract_youtube_id("https://example.com/not-youtube")
 
 
-def test_search_tutorials_parses_initial_data(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_trusted_caption_url_blocks_ssrf() -> None:
+    assert _is_trusted_caption_url("https://www.youtube.com/api/timedtext?v=1") is True
+    assert _is_trusted_caption_url("https://r1---sn.googlevideo.com/timedtext") is True
+    assert _is_trusted_caption_url("http://127.0.0.1:11434/api/tags") is False
+    assert _is_trusted_caption_url("file:///C:/Windows/win.ini") is False
+    assert _is_trusted_caption_url("https://evil-youtube.com/payload") is False
+
+
+def test_search_tutorials_parses_initial_data_and_handles_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     client = YouTubeClient()
+    assert client.search_tutorials("   ") == []
+
     fake_data = {
         "contents": [
             {
@@ -52,7 +68,36 @@ def test_search_tutorials_parses_initial_data(monkeypatch: pytest.MonkeyPatch) -
     assert results[0].duration_text == "12:34"
 
 
-def test_fetch_transcript_parses_captions_and_handles_missing(
+def test_fetch_metadata_and_throttling_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = YouTubeClient()
+    monkeypatch.setattr(
+        client,
+        "_http_get_text",
+        lambda _url: json.dumps({"title": "RAG Explained", "author_name": "AI Lab"}),
+    )
+    assert client.fetch_metadata("abc12345678") == ("RAG Explained", "AI Lab")
+
+    monkeypatch.setattr(
+        client,
+        "_http_get_text",
+        MagicMock(side_effect=LearnMateError("offline")),
+    )
+    assert client.fetch_metadata("abc12345678") == ("YouTube Video (abc12345678)", "")
+
+    err_429 = urllib.error.HTTPError(
+        url="https://www.youtube.com/results",
+        code=429,
+        msg="Too Many Requests",
+        hdrs=None,  # type: ignore[arg-type]
+        fp=io.BytesIO(b""),
+    )
+    monkeypatch.setattr("urllib.request.urlopen", MagicMock(side_effect=err_429))
+    client_429 = YouTubeClient()
+    with pytest.raises(LearnMateError, match="rate-limited"):
+        client_429.search_tutorials("langchain")
+
+
+def test_fetch_transcript_parses_captions_blocks_untrusted_and_handles_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     client = YouTubeClient()
@@ -81,7 +126,37 @@ def test_fetch_transcript_parses_captions_and_handles_missing(
     assert status == TranscriptStatus.AVAILABLE
     assert text == "Hello & welcome to Python"
 
+    # Untrusted SSRF caption URL is rejected cleanly
+    evil_player = {
+        "captions": {
+            "playerCaptionsTracklistRenderer": {
+                "captionTracks": [
+                    {"languageCode": "en", "baseUrl": "http://127.0.0.1:8080/internal"}
+                ]
+            }
+        }
+    }
+    monkeypatch.setattr(
+        client,
+        "_http_get_text",
+        lambda _url: f"<script>var ytInitialPlayerResponse = {json.dumps(evil_player)};</script>",
+    )
+    status_evil, text_evil = client.fetch_transcript("abc12345678")
+    assert status_evil == TranscriptStatus.UNAVAILABLE
+    assert text_evil == ""
+
+    # Missing player
     monkeypatch.setattr(client, "_http_get_text", lambda url: "<html>no player</html>")
     status_missing, text_missing = client.fetch_transcript("abc12345678")
     assert status_missing == TranscriptStatus.UNAVAILABLE
     assert text_missing == ""
+
+    # Network error
+    monkeypatch.setattr(
+        client,
+        "_http_get_text",
+        MagicMock(side_effect=LearnMateError("timeout")),
+    )
+    status_err, text_err = client.fetch_transcript("abc12345678")
+    assert status_err == TranscriptStatus.ERROR
+    assert text_err == ""

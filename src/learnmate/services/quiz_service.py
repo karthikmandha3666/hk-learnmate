@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import random
 import re
 
 from learnmate.config import AppConfig
@@ -153,17 +154,23 @@ class QuizService:
 
     @staticmethod
     def _parse_ai_questions(raw_text: str) -> list[dict[str, object]]:
-        match = _JSON_ARRAY_RE.search(raw_text)
-        if not match:
+        cleaned = raw_text.strip()
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```[a-zA-Z0-9_+-]*\s*", "", cleaned)
+            cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+
+        start_idx = cleaned.find("[")
+        if start_idx == -1:
             return []
         try:
-            parsed = json.loads(match.group(0))
+            parsed, _ = json.JSONDecoder().raw_decode(cleaned[start_idx:])
         except json.JSONDecodeError:
             return []
         if not isinstance(parsed, list):
             return []
 
         valid: list[dict[str, object]] = []
+        letter_map = {"A": 0, "B": 1, "C": 2, "D": 3}
         for item in parsed:
             if not isinstance(item, dict):
                 continue
@@ -178,15 +185,26 @@ class QuizService:
                 and all(str(o).strip() for o in options)
             ):
                 opt_strs = [str(o).strip() for o in options[:4]]
-                if correct not in opt_strs:
-                    correct = opt_strs[0]
+                resolved_correct = ""
+                if correct in opt_strs:
+                    resolved_correct = correct
+                else:
+                    lowered_map = {opt.lower(): opt for opt in opt_strs}
+                    if correct.lower() in lowered_map:
+                        resolved_correct = lowered_map[correct.lower()]
+                    elif correct.upper() in letter_map and letter_map[correct.upper()] < len(opt_strs):
+                        resolved_correct = opt_strs[letter_map[correct.upper()]]
+
+                if not resolved_correct:
+                    continue
+
                 valid.append(
                     {
                         "question_type": QuestionType.MCQ.value,
                         "prompt": prompt,
                         "options": opt_strs,
-                        "correct_answer": correct,
-                        "explanation": explanation or f"Correct answer: {correct}.",
+                        "correct_answer": resolved_correct,
+                        "explanation": explanation or f"Correct answer: {resolved_correct}.",
                     }
                 )
         return valid
@@ -201,7 +219,7 @@ class QuizService:
         primary_concept = concepts[0]
         secondary_concept = concepts[1] if len(concepts) > 1 else detail.module_title
 
-        questions: list[dict[str, object]] = [
+        raw_questions: list[dict[str, object]] = [
             {
                 "question_type": QuestionType.MCQ.value,
                 "prompt": f"Which module in the FLM curriculum covers '{detail.title}'?",
@@ -241,7 +259,7 @@ class QuizService:
         ]
 
         if num_questions > 3 and detail.learning_objectives:
-            questions.append(
+            raw_questions.append(
                 {
                     "question_type": QuestionType.MCQ.value,
                     "prompt": f"Which outcome aligns with studying '{secondary_concept}' in this topic?",
@@ -255,7 +273,13 @@ class QuizService:
                     "explanation": f"Official objective: {detail.learning_objectives[0]}",
                 }
             )
-        return questions[: max(1, num_questions)]
+
+        selected = raw_questions[: max(1, num_questions)]
+        for idx, q in enumerate(selected):
+            opts = list(q["options"])  # type: ignore[arg-type]
+            random.Random(f"{detail.id}:{idx}").shuffle(opts)
+            q["options"] = opts
+        return selected
 
     def submit_attempt(
         self,

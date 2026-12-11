@@ -69,7 +69,7 @@ class SettingsView(ctk.CTkScrollableFrame):
 
         ctk.CTkLabel(
             theme_card,
-            text="Choose Dark (default) or Light mode. Your preference is saved in SQLite.",
+            text="Choose Light (default) or Dark mode. Your preference is saved in SQLite.",
             font=theme.font_body(),
             text_color=theme.TEXT_SECONDARY,
             anchor="w",
@@ -77,10 +77,10 @@ class SettingsView(ctk.CTkScrollableFrame):
 
         selector = ctk.CTkSegmentedButton(
             theme_card,
-            values=["Dark", "Light"],
+            values=["Light", "Dark"],
             command=lambda val: self._on_change_theme(val.lower()),
         )
-        selector.set("Light" if current_theme == "light" else "Dark")
+        selector.set("Dark" if current_theme == "dark" else "Light")
         selector.grid(row=2, column=0, sticky="w", padx=16, pady=(0, 16))
 
         # System Info Card

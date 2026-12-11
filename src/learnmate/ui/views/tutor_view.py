@@ -82,7 +82,8 @@ class AITutorView(ctk.CTkFrame):
             top,
             title="AI Tutor",
             subtitle="Local Ollama tutor grounded in your active FLM module and topic.",
-        ).grid(row=0, column=0, sticky="w")
+            subtitle_wraplength=300,
+        ).grid(row=0, column=0, sticky="w", padx=(0, 8))
 
         status_box = ctk.CTkFrame(top, fg_color="transparent")
         status_box.grid(row=0, column=1, sticky="e")
@@ -237,7 +238,7 @@ class AITutorView(ctk.CTkFrame):
                 chips,
                 text=btn_label,
                 height=26,
-                width=105,
+                width=94,
                 fg_color="transparent",
                 border_width=1,
                 border_color=theme.BORDER_SUBTLE,
@@ -260,19 +261,39 @@ class AITutorView(ctk.CTkFrame):
         self._input_box = ctk.CTkTextbox(composer, height=58, font=theme.font_body())
         self._input_box.grid(row=0, column=0, rowspan=2, sticky="ew", padx=(0, 8))
 
+        btn_top = ctk.CTkFrame(composer, fg_color="transparent")
+        btn_top.grid(row=0, column=1, sticky="ne", pady=(0, 4))
+
         self._send_btn = ctk.CTkButton(
-            composer,
+            btn_top,
             text="Send",
             width=86,
             height=28,
             command=self._handle_send_clicked,
         )
-        self._send_btn.grid(row=0, column=1, sticky="ne", pady=(0, 4))
+        self._send_btn.pack(side="left")
+
+        btn_bottom = ctk.CTkFrame(composer, fg_color="transparent")
+        btn_bottom.grid(row=1, column=1, sticky="se")
+
+        self._regen_btn = ctk.CTkButton(
+            btn_bottom,
+            text="Regenerate",
+            width=86,
+            height=26,
+            fg_color="transparent",
+            border_width=1,
+            border_color=theme.BORDER_SUBTLE,
+            text_color=theme.TEXT_PRIMARY,
+            state="disabled",
+            command=self._handle_regenerate_clicked,
+        )
+        self._regen_btn.pack(side="left", padx=(0, 6))
 
         self._stop_btn = ctk.CTkButton(
-            composer,
+            btn_bottom,
             text="Stop",
-            width=86,
+            width=64,
             height=26,
             fg_color="transparent",
             border_width=1,
@@ -281,7 +302,7 @@ class AITutorView(ctk.CTkFrame):
             state="disabled",
             command=self._handle_stop_clicked,
         )
-        self._stop_btn.grid(row=1, column=1, sticky="se")
+        self._stop_btn.pack(side="left")
 
     def render(self, *, topic_id: int | None = None) -> None:
         """Refresh curriculum topics, Ollama diagnostics, sessions, and active thread."""
@@ -424,9 +445,11 @@ class AITutorView(ctk.CTkFrame):
         self._topic_menu.set(
             self._topic_id_to_label.get(self._selected_topic_id, "General AI Study")
         )
-        self._render_messages(
-            self._tutor.list_messages(active.id) if active is not None else []
-        )
+        msgs = self._tutor.list_messages(active.id) if active is not None else []
+        self._render_messages(msgs)
+        has_user = any(m.role == ChatRole.USER for m in msgs)
+        if not self._is_streaming:
+            self._regen_btn.configure(state="normal" if has_user else "disabled")
 
     def _render_messages(self, messages: list[ChatMessageRecord]) -> None:
         for child in self._chat_scroll.winfo_children():
@@ -584,6 +607,23 @@ class AITutorView(ctk.CTkFrame):
             self._cancel_event.set()
             self._stop_btn.configure(state="disabled")
 
+    def _handle_regenerate_clicked(self) -> None:
+        if self._is_streaming or self._active_session_id is None:
+            return
+        session_id = self._active_session_id
+        msgs = self._tutor.list_messages(session_id)
+        if not any(m.role == ChatRole.USER for m in msgs):
+            self._on_banner("Send a question first before regenerating.", "info")
+            return
+        if msgs and msgs[-1].role == ChatRole.ASSISTANT:
+            msgs = msgs[:-1]
+        self._render_messages(msgs)
+        self._start_stream_card_and_worker(
+            session_id=session_id,
+            prompt_text="",
+            regenerate=True,
+        )
+
     def _send_prompt_text(self, prompt_text: str) -> None:
         if self._is_streaming:
             return
@@ -616,6 +656,21 @@ class AITutorView(ctk.CTkFrame):
             created_at="",
         )
         self._render_messages([*existing, temp_user])
+        self._start_stream_card_and_worker(
+            session_id=session_id,
+            prompt_text=prompt_text,
+            regenerate=False,
+        )
+
+    def _start_stream_card_and_worker(
+        self,
+        *,
+        session_id: int,
+        prompt_text: str,
+        regenerate: bool,
+    ) -> None:
+        model_name = self._tutor.get_selected_model()
+        existing_cards = len(self._chat_scroll.winfo_children())
 
         stream_card = ctk.CTkFrame(
             self._chat_scroll,
@@ -625,7 +680,7 @@ class AITutorView(ctk.CTkFrame):
             corner_radius=8,
         )
         stream_card.grid(
-            row=len(existing) + 1,
+            row=existing_cards,
             column=0,
             sticky="ew",
             padx=8,
@@ -657,11 +712,12 @@ class AITutorView(ctk.CTkFrame):
         self._stream_buffer = []
         self._cancel_event = threading.Event()
         self._send_btn.configure(state="disabled")
+        self._regen_btn.configure(state="disabled")
         self._stop_btn.configure(state="normal")
 
         worker = threading.Thread(
             target=self._run_stream_worker,
-            args=(session_id, prompt_text, self._selected_mode, model_name, self._cancel_event),
+            args=(session_id, prompt_text, self._selected_mode, model_name, self._cancel_event, regenerate),
             daemon=True,
         )
         worker.start()
@@ -674,21 +730,34 @@ class AITutorView(ctk.CTkFrame):
         mode: TutorMode,
         model_name: str,
         cancel_event: threading.Event,
+        regenerate: bool = False,
     ) -> None:
         try:
-            for chunk in self._tutor.stream_reply(
-                session_id,
-                prompt_text,
-                mode=mode,
-                model_name=model_name,
-                cancel_event=cancel_event,
-            ):
+            stream = (
+                self._tutor.regenerate_last_reply(
+                    session_id,
+                    mode=mode,
+                    model_name=model_name,
+                    cancel_event=cancel_event,
+                )
+                if regenerate
+                else self._tutor.stream_reply(
+                    session_id,
+                    prompt_text,
+                    mode=mode,
+                    model_name=model_name,
+                    cancel_event=cancel_event,
+                )
+            )
+            for chunk in stream:
                 self._stream_queue.put(("chunk", chunk))
             self._stream_queue.put(("finished", None))
         except Exception as exc:
             self._stream_queue.put(("error", str(exc)))
 
     def _poll_stream_queue(self) -> None:
+        if not self.winfo_exists():
+            return
         updated_text = False
         done = False
         error_msg: str | None = None

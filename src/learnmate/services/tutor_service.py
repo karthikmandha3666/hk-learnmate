@@ -229,9 +229,59 @@ class TutorService:
             model_name=active_model,
         )
 
+        yield from self._stream_from_session_history(
+            session_id=session_id,
+            topic_id=session.topic_id,
+            active_mode=active_mode,
+            active_model=active_model,
+            cancel_event=cancel_event,
+        )
+
+    def regenerate_last_reply(
+        self,
+        session_id: int,
+        *,
+        mode: TutorMode | None = None,
+        model_name: str | None = None,
+        cancel_event: threading.Event | None = None,
+    ) -> Iterator[TutorStreamChunk]:
+        """Regenerate the assistant reply for the latest user message in a session."""
+        session = self._chat_repo.get_session(session_id)
+        if session is None:
+            raise OllamaError(f"Tutor session {session_id} not found.")
+
+        messages = self._chat_repo.list_messages(session_id)
+        if not any(m.role == ChatRole.USER for m in messages):
+            raise OllamaError("No previous question found in this session to regenerate.")
+
+        if messages and messages[-1].role == ChatRole.ASSISTANT:
+            self._chat_repo.delete_message(messages[-1].id)
+
+        active_mode = mode or session.mode
+        if mode is not None and mode != session.mode:
+            self._chat_repo.update_session_mode(session_id, mode)
+        active_model = (model_name or self.get_selected_model()).strip()
+
+        yield from self._stream_from_session_history(
+            session_id=session_id,
+            topic_id=session.topic_id,
+            active_mode=active_mode,
+            active_model=active_model,
+            cancel_event=cancel_event,
+        )
+
+    def _stream_from_session_history(
+        self,
+        *,
+        session_id: int,
+        topic_id: int | None,
+        active_mode: TutorMode,
+        active_model: str,
+        cancel_event: threading.Event | None,
+    ) -> Iterator[TutorStreamChunk]:
         topic_detail: TopicDetail | None = None
-        if session.topic_id is not None:
-            topic_detail = self._curriculum_repo.get_topic_detail(session.topic_id)
+        if topic_id is not None:
+            topic_detail = self._curriculum_repo.get_topic_detail(topic_id)
 
         history = self._chat_repo.list_messages(session_id)
         bounded_history = history[-self.MAX_HISTORY_MESSAGES :]

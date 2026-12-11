@@ -50,11 +50,11 @@ class ProgressService:
         self._progress_repo.save_exercise_notes(exercise_id, notes)
 
     def get_theme_preference(self) -> str:
-        """Return persisted UI theme ('dark' or 'light'), defaulting to 'dark'."""
+        """Return persisted UI theme ('light' or 'dark'), defaulting to 'light'."""
         record = self._settings_repo.get_value(self.THEME_SETTING_KEY)
         if record is not None and record.value in {"dark", "light"}:
             return record.value
-        return "dark"
+        return "light"
 
     def set_theme_preference(self, theme: str) -> str:
         """Persist UI theme ('dark' or 'light') and return the normalized value."""

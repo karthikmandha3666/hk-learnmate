@@ -338,6 +338,35 @@ class QuizzesView(ctk.CTkFrame):
             command=lambda qid=selected.id: self._handle_delete(qid),
         ).pack(side="left")
 
+        attempts = self._quiz_service.list_attempts(selected.id)
+        if attempts:
+            hist_card = ctk.CTkFrame(
+                self._runner_scroll, fg_color=theme.BG_SURFACE_ALT, corner_radius=8
+            )
+            hist_card.grid(row=row_idx + 1, column=0, sticky="ew", padx=14, pady=(0, 14))
+            hist_card.grid_columnconfigure(0, weight=1)
+
+            ctk.CTkLabel(
+                hist_card,
+                text=f"Attempt History ({len(attempts)})",
+                font=theme.font_subheading(),
+                text_color=theme.TEXT_PRIMARY,
+                anchor="w",
+            ).grid(row=0, column=0, sticky="w", padx=12, pady=(8, 4))
+
+            hist_lines = [
+                f"Attempt #{len(attempts) - idx}: {att.score_percent:.1f}%  ({att.completed_at})"
+                for idx, att in enumerate(attempts[:5])
+            ]
+            ctk.CTkLabel(
+                hist_card,
+                text="\n".join(hist_lines),
+                font=theme.font_small(),
+                text_color=theme.TEXT_SECONDARY,
+                anchor="w",
+                justify="left",
+            ).grid(row=1, column=0, sticky="w", padx=12, pady=(0, 10))
+
     def _select_quiz(self, quiz_id: int) -> None:
         self._selected_quiz_id = quiz_id
         attempts = self._quiz_service.list_attempts(quiz_id)
@@ -368,6 +397,8 @@ class QuizzesView(ctk.CTkFrame):
         self.after(60, self._poll_generate)
 
     def _poll_generate(self) -> None:
+        if not self.winfo_exists():
+            return
         try:
             kind, payload = self._work_queue.get_nowait()
         except queue.Empty:

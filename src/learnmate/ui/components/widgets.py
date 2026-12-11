@@ -42,6 +42,8 @@ class SectionHeader(ctk.CTkFrame):
         master: ctk.CTkBaseClass,
         title: str,
         subtitle: str = "",
+        *,
+        subtitle_wraplength: int = 680,
     ) -> None:
         super().__init__(master, fg_color="transparent")
         self.grid_columnconfigure(0, weight=1)
@@ -62,7 +64,7 @@ class SectionHeader(ctk.CTkFrame):
                 font=theme.font_body(),
                 text_color=theme.TEXT_SECONDARY,
                 anchor="w",
-                wraplength=680,
+                wraplength=subtitle_wraplength,
                 justify="left",
             )
             sub_lbl.grid(row=1, column=0, sticky="w", pady=(2, 0))
